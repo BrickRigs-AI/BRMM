@@ -39,7 +39,7 @@ For those concerned about privacy and usage terms, our [Privacy Policy](https://
 
 ## Getting Started with BRMM
 
-Download the latest installer for your system from the [Releases](https://github.com/BrickRigs-AI/BRMM/releases) page or [brmm.ovh](https://brmm.ovh):
+Download the latest installer for your system from the [Releases](https://github.com/BrickRigs-AI/BRMM/releases) page or [exp.brmm.ovh](https://exp.brmm.ovh):
 
 ### Windows (`.msi`)
 1. Download **`BRMMSetup.msi`** from [Releases](https://github.com/BrickRigs-AI/BRMM/releases/latest).
@@ -67,7 +67,7 @@ You can build and run BRMM from source (or compile `.msi` / `.deb` installers) u
 
 ### Uploading Mods
 
-Any Brick Rigs modder can upload and manage their mods on BRMM via [brmm.ovh](https://brmm.ovh) *(or [exp.brmm.ovh](https://exp.brmm.ovh) for experimental builds)*.
+Any Brick Rigs modder can upload and manage their mods on BRMM via [exp.brmm.ovh](https://exp.brmm.ovh) for experimental builds.
 
 ---
 
