@@ -9,7 +9,8 @@ internal static class Program
 {
     public static async Task<int> Main(string[] args)
     {
-        Console.Title = "BRMM Updater";
+        if (OperatingSystem.IsWindows())
+            Console.Title = "BRMM Updater";
 
         if (!TryParseArgs(args, out int waitPid, out string? url, out string? targetDir, out string exeName))
         {
@@ -78,14 +79,23 @@ internal static class Program
                 Directory.CreateDirectory(Path.GetDirectoryName(destPath)!);
                 await CopyWithRetryAsync(file, destPath);
 
-                if (OperatingSystem.IsLinux() &&
-                    Path.GetFileName(destPath).Equals(exeName, StringComparison.Ordinal))
+                if (OperatingSystem.IsLinux())
                 {
-                    File.SetUnixFileMode(
-                        destPath,
-                        UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute |
-                        UnixFileMode.GroupRead | UnixFileMode.GroupExecute |
-                        UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
+                    string fileName = Path.GetFileName(destPath);
+                    string ext = Path.GetExtension(destPath);
+
+                    if (fileName.Equals(exeName, StringComparison.Ordinal) ||
+                        fileName.Equals("BRMMupdater", StringComparison.Ordinal) ||
+                        string.IsNullOrEmpty(ext) ||
+                        ext.Equals(".sh", StringComparison.OrdinalIgnoreCase) ||
+                        ext.Equals(".so", StringComparison.OrdinalIgnoreCase))
+                    {
+                        File.SetUnixFileMode(
+                            destPath,
+                            UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute |
+                            UnixFileMode.GroupRead | UnixFileMode.GroupExecute |
+                            UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
+                    }
                 }
 
                 Console.WriteLine("Updated: " + relativePath);
@@ -225,7 +235,11 @@ internal static class Program
         {
             try
             {
-                if (File.Exists(destination))
+                if (!OperatingSystem.IsWindows() && File.Exists(destination))
+                {
+                    File.Delete(destination);
+                }
+                else if (File.Exists(destination))
                 {
                     FileAttributes attrs = File.GetAttributes(destination);
                     if ((attrs & FileAttributes.ReadOnly) != 0)

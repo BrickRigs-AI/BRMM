@@ -3,6 +3,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -96,11 +97,17 @@ namespace BRMM_EXPER.Functions
                 return await ApplyDebianDebUpdateAsync(update, statusCallback, cancellationToken);
             }
 
-            string appDir = AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            string appDir = Path.GetFullPath(AppContext.BaseDirectory)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
             string updaterName = OperatingSystem.IsWindows() ? "BRMMupdater.exe" : "BRMMupdater";
-            string mainExeName = OperatingSystem.IsWindows() ? "BRMM.exe" : "BRMM";
+            string mainExeName = Path.GetFileName(Environment.ProcessPath);
+            if (string.IsNullOrWhiteSpace(mainExeName))
+                mainExeName = OperatingSystem.IsWindows() ? "BRMM.exe" : "BRMM";
 
             string bundledUpdater = Path.Combine(appDir, "updaterbrmm", updaterName);
+            if (!File.Exists(bundledUpdater))
+                bundledUpdater = Path.Combine(appDir, updaterName);
+
             if (!File.Exists(bundledUpdater))
             {
                 DevLog.Warn($"Updater not found at '{bundledUpdater}'. Opening release page instead.");
@@ -111,10 +118,24 @@ namespace BRMM_EXPER.Functions
             string tempUpdaterDir = Path.Combine(Path.GetTempPath(), "BRMM-Updater-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(tempUpdaterDir);
 
-            foreach (string file in Directory.GetFiles(Path.GetDirectoryName(bundledUpdater)!))
+            string bundledDir = Path.GetFullPath(Path.GetDirectoryName(bundledUpdater)!)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+
+            StringComparison pathComparison = OperatingSystem.IsWindows()
+                ? StringComparison.OrdinalIgnoreCase
+                : StringComparison.Ordinal;
+
+            if (bundledDir.Equals(appDir, pathComparison))
             {
-                string dest = Path.Combine(tempUpdaterDir, Path.GetFileName(file));
-                File.Copy(file, dest, overwrite: true);
+                File.Copy(bundledUpdater, Path.Combine(tempUpdaterDir, updaterName), overwrite: true);
+            }
+            else
+            {
+                foreach (string file in Directory.GetFiles(bundledDir))
+                {
+                    string dest = Path.Combine(tempUpdaterDir, Path.GetFileName(file));
+                    File.Copy(file, dest, overwrite: true);
+                }
             }
 
             string tempUpdaterExe = Path.Combine(tempUpdaterDir, updaterName);
@@ -135,6 +156,11 @@ namespace BRMM_EXPER.Functions
                 UseShellExecute = OperatingSystem.IsWindows()
             };
 
+            if (OperatingSystem.IsWindows() && !CanWriteToDirectory(appDir))
+            {
+                psi.Verb = "runas";
+            }
+
             psi.ArgumentList.Add("--pid");
             psi.ArgumentList.Add(Environment.ProcessId.ToString());
             psi.ArgumentList.Add("--url");
@@ -145,7 +171,16 @@ namespace BRMM_EXPER.Functions
             psi.ArgumentList.Add(mainExeName);
 
             Program.ReleaseSingleInstanceForRestart();
-            Process.Start(psi);
+            try
+            {
+                Process.Start(psi);
+            }
+            catch (Win32Exception ex)
+            {
+                DevLog.Warn($"Updater launch canceled or failed: {ex.Message}");
+                return false;
+            }
+
             ShutdownApp();
             return true;
         }
@@ -155,6 +190,7 @@ namespace BRMM_EXPER.Functions
             Action<string>? statusCallback,
             CancellationToken cancellationToken)
         {
+            string? currentExe = Environment.ProcessPath;
             string debPath = Path.Combine(Path.GetTempPath(), $"BRMM_{update.Version}.deb");
             statusCallback?.Invoke($"Downloading {update.AssetName}...");
             DevLog.Info($"Downloading Debian update package from '{update.DownloadUrl}'...");
@@ -190,9 +226,12 @@ namespace BRMM_EXPER.Functions
             // Release single-instance lock BEFORE launching the updated binary
             Program.ReleaseSingleInstanceForRestart();
 
-            string relaunchPath = File.Exists("/usr/share/BRMM/BRMM")
-                ? "/usr/share/BRMM/BRMM"
-                : "BRMM";
+            string relaunchPath =
+                File.Exists("/opt/brmm/BRMM") ? "/opt/brmm/BRMM" :
+                File.Exists("/opt/brmm/BRMM_EXPER") ? "/opt/brmm/BRMM_EXPER" :
+                File.Exists("/usr/bin/brmm") ? "/usr/bin/brmm" :
+                File.Exists("/usr/share/BRMM/BRMM") ? "/usr/share/BRMM/BRMM" :
+                currentExe ?? "brmm";
 
             Process.Start(new ProcessStartInfo
             {
@@ -207,7 +246,22 @@ namespace BRMM_EXPER.Functions
         private static bool IsSystemDebInstall()
         {
             string baseDir = Path.GetFullPath(AppContext.BaseDirectory);
-            return baseDir.StartsWith("/usr/share/", StringComparison.Ordinal);
+            return baseDir.StartsWith("/opt/brmm", StringComparison.Ordinal) ||
+                   baseDir.StartsWith("/usr/share/", StringComparison.Ordinal);
+        }
+
+        private static bool CanWriteToDirectory(string dir)
+        {
+            try
+            {
+                string probe = Path.Combine(dir, ".write_test_" + Guid.NewGuid().ToString("N"));
+                using (File.Create(probe, 1, FileOptions.DeleteOnClose)) { }
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         private static void ShutdownApp()
