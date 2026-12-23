@@ -1,0 +1,175 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="BRMM_EXPER.Models.ModCard"
+             xmlns:core="clr-namespace:BRMM_Core;assembly=BRMM_Core"
+             x:DataType="core:ModCard_v"
+             MinWidth="600"
+             Height="400"
+             VerticalAlignment="Stretch"
+             HorizontalAlignment="Stretch">
+
+    <Border Classes="ModCardRoot"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch"
+            ClipToBounds="True">
+
+        <Grid RowDefinitions="Auto,*">
+            <Border Grid.Row="0"
+                    Classes="CardBanner"
+                    Height="190"
+                    CornerRadius="14,14,0,0"
+                    ClipToBounds="True"
+                    Padding="0">
+                <Image x:Name="BannerImage"
+                       Stretch="UniformToFill"
+                       RenderOptions.BitmapInterpolationMode="MediumQuality"
+                       IsVisible="False" />
+            </Border>
+
+            <Grid Grid.Row="1"
+                  RowDefinitions="Auto,*,Auto,Auto"
+                  Margin="20,0,20,14"
+                  RowSpacing="8">
+
+                <Grid Grid.Row="0" ColumnDefinitions="Auto,*">
+
+                    <Border Grid.Column="0"
+                            Classes="ModIconBox"
+                            CornerRadius="16"
+                            ClipToBounds="True"
+                            Padding="0">
+                        <Border CornerRadius="12"
+                                ClipToBounds="True">
+                            <Panel>
+                                <TextBlock x:Name="IconFallbackText"
+                                           Text="CA"
+                                           FontSize="38"
+                                           FontWeight="Heavy"
+                                           Foreground="#FFFFFF"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                                <Image x:Name="IconImage"
+                                       Stretch="UniformToFill"
+                                       RenderOptions.BitmapInterpolationMode="MediumQuality"
+                                       IsVisible="False" />
+                            </Panel>
+                        </Border>
+                    </Border>
+
+                    <StackPanel Grid.Column="1"
+                                VerticalAlignment="Bottom"
+                                Margin="0,0,0,6"
+                                Spacing="3">
+
+                        <TextBlock Text="{Binding Name}"
+                                   Classes="CardTitle"/>
+
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <TextBlock Text="by"
+                                       FontSize="14"
+                                       Foreground="#9CA3AF"/>
+
+                            <TextBlock x:Name="AuthorLinkText" Text="{Binding Owner.Username}"
+                                       Classes="AuthorLink"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Grid.Row="1"
+                           Text="{Binding Description}"
+                           Classes="CardDescription"
+                           VerticalAlignment="Stretch"/>
+
+                <ItemsControl Grid.Row="2" ItemsSource="{Binding Tags}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Classes="TagBadge" Margin="0,0,7,5">
+                                <TextBlock Text="{Binding}" />
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Grid Grid.Row="3"
+                      ColumnDefinitions="*,Auto"
+                      Margin="0,2,0,0">
+
+                    <StackPanel Grid.Column="0"
+                                Orientation="Horizontal"
+                                Spacing="12"
+                                VerticalAlignment="Center"
+                                x:Name="DataStackPanel">
+
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="5"
+                                    VerticalAlignment="Center">
+
+                            <PathIcon Width="22"
+                                      Height="22"
+                                      Foreground="#F4F4F5"
+                                      Data="M480-328 280-528l42-43 128 128v-357h60v357l128-128 42 43-200 200ZM220-160q-24 0-42-18t-18-42v-143h60v143h520v-143h60v143q0 24-18 42t-42 18H220Z"/>
+
+                            <TextBlock Text="{Binding Downloads}"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="#F4F4F5"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="5"
+                                    VerticalAlignment="Center">
+
+                            <PathIcon Width="22"
+                                      Height="22"
+                                      Foreground="#F4F4F5"
+                                      Data="M479.62-179.39q-12.35 0-24.35-4.36-12-4.37-21.35-13.41l-52.61-47.88Q273.12-343.15 190.6-435.92q-82.52-92.77-82.52-197.36 0-82.7 55.84-138.48 55.85-55.78 138.65-55.78 46.95 0 93.57 22.16 46.63 22.15 83.86 73.42 38.04-51.27 84.21-73.42 46.18-22.16 93.42-22.16 82.69 0 138.49 55.78 55.8 55.78 55.8 138.48 0 105.74-84.19 199.43-84.19 93.7-189.04 188.62l-52.84 48.09q-9.5 9.02-21.7 13.39-12.19 4.36-24.53 4.36Zm-26.5-494.32q-29.81-49.87-67.16-73.87-37.34-24-83.74-24-59.22 0-98.7 39.35-39.48 39.35-39.48 98.84 0 47.72 30.63 99.77 30.64 52.04 76.71 103.46 46.08 51.43 99.96 100.5 53.89 49.08 100.58 91.12 3.46 3.08 8.08 3.08t8.08-3.08q46.69-42.04 100.58-91.12 53.88-49.07 99.96-100.5 46.07-51.42 76.71-103.46 30.63-52.05 30.63-99.77 0-59.49-39.48-98.84-39.48-39.35-98.7-39.35-46.4 0-83.9 24-37.5 24-67.31 73.87-4.69 7.79-11.83 11.38-7.14 3.6-14.84 3.6-7.71 0-15.04-3.6-7.34-3.59-11.74-11.38Z"/>
+
+                            <TextBlock Text="{Binding Follows}"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="#F4F4F5"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1"
+                                Orientation="Horizontal"
+                                Spacing="7">
+
+                        <Button Classes="InstallBtn" x:Name="InstallButton">
+                            <StackPanel Orientation="Horizontal"
+                                        Spacing="5"
+                                        VerticalAlignment="Center">
+
+<PathIcon x:Name="InstallIcon"
+          Width="19"
+          Height="19"
+          Foreground="#FFFFFF"
+          Data="M11.63,15.51q-0.17-0.06-0.32-0.21L7.7,11.7Q7.4,11.4 7.41,11T7.7,10.3Q8,10 8.41,9.99q0.41-0.01 0.71,0.29L11,12.15V5q0-0.43 0.29-0.71T12,4t0.71,0.29T13,5v7.15l1.88-1.88q0.3-0.3 0.71-0.29T16.3,10.3q0.27,0.3 0.29,0.7T16.3,11.7l-3.6,3.6q-0.15,0.15-0.33,0.21T12,15.58t-0.38-0.06ZM6,20q-0.82,0-1.41-0.59T4,18V16q0-0.43 0.29-0.71T5,15t0.71,0.29T6,16v2H18V16q0-0.43 0.29-0.71T19,15t0.71,0.29T20,16v2q0,0.82-0.59,1.41T18,20H6Z" />
+
+                                <TextBlock Text="Install"
+                                           FontSize="16"
+                                           VerticalAlignment="Center"
+                                           x:Name="InstallButtonText"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button Classes="DetailsBtn" Padding="0" x:Name="DetailsButton">
+                            <PathIcon Width="17"
+                                      Height="17"
+                                      Foreground="#E4E4E7"
+                                      Data="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

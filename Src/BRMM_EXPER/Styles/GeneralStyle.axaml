@@ -1,0 +1,297 @@
+﻿<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:BRMM_EXPER">
+
+    <Design.PreviewWith>
+        <Border Background="#101013" Padding="24">
+            <Button Classes="SidebarButton">
+                                                <PathIcon Width="26"
+                                          Height="36"
+                                          Foreground="#FFFFFF"
+                                          VerticalAlignment="Center"
+                                          Data="M480-328 280-528l42-43 128 128v-357h60v357l128-128 42 43-200 200ZM220-160q-24 0-42-18t-18-42v-143h60v143h520v-143h60v143q0 24-18 42t-42 18H220Z" />
+            </Button>
+        </Border>
+    </Design.PreviewWith>
+
+    <Style Selector="Button.CreateButton">
+        <Setter Property="Background" Value="#F5961A" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    
+    <Style Selector="Button.CreateButton:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="#E0840F" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    
+    <Style Selector="Button.CreateButton:pressed /template/ ContentPresenter">
+        <Setter Property="Background" Value="#C9730B" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <Style Selector="local|Page">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="#000000"
+                        
+                        CornerRadius="13,0,0,0"
+                        ClipToBounds="True"
+                        Padding="10"
+                        
+                        >
+
+                    <ContentPresenter
+                        Content="{TemplateBinding Content}"
+                        ContentTemplate="{TemplateBinding ContentTemplate}"/>
+
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    
+    <Style Selector="Button.SidebarButton">
+        <Setter Property="Background" Value="#101013" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="12.8" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="Height" Value="80" />
+        <Setter Property="Width" Value="80" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background"
+                                 Duration="0:0:0.3" />
+            </Transitions>
+        </Setter>
+    </Style>
+    
+    <Style Selector="Button.SidebarButton:pointerover">
+        <Setter Property="Background" Value="#252525" />
+    </Style>
+    
+    <Style Selector="Button.SidebarButton:pressed">
+        <Setter Property="Background" Value="#303030" />
+    </Style>
+
+        <Style Selector="Border.Panel">
+      <Setter Property="Background" Value="#141417"/>
+      <Setter Property="CornerRadius" Value="8"/>
+    </Style>
+
+    <Style Selector="Border.CreatorRow">
+      <Setter Property="Background" Value="#0E0E0E"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="10,8"/>
+    </Style>
+
+    <Style Selector="Border.Badge">
+      <Setter Property="CornerRadius" Value="7"/>
+      <Setter Property="Width" Value="28"/>
+      <Setter Property="Height" Value="28"/>
+    </Style>
+
+    <Style Selector="Button.IconBtn">
+      <Setter Property="Background" Value="#0A0A0A"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Width" Value="32"/>
+      <Setter Property="Height" Value="32"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+
+    <Style Selector="Button.IconBtn:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#1F1F1F"/>
+    </Style>
+
+    <Style Selector="TextBlock.SectionTitle">
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+      <Setter Property="Margin" Value="0,8,0,4"/>
+    </Style>
+
+    <Style Selector="TextBlock.BodyText">
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Foreground" Value="#E6E6E6"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="LineHeight" Value="18"/>
+    </Style>
+
+
+            <Style Selector="CheckBox.HardwareSwitch">
+            <Setter Property="Width" Value="50"/>
+            <Setter Property="Height" Value="90"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border CornerRadius="9"
+                            Background="#030405"
+                                            BorderBrush="#222228"
+                                            BorderThickness="5"
+                            ClipToBounds="True">
+                        <Border x:Name="PART_Track"
+                                Padding="0,0,0,7"
+                                CornerRadius="9"
+                                Background="#030405"
+                                ClipToBounds="True">
+                            <Border.Transitions>
+                                <Transitions>
+                                    <BrushTransition Property="Background" Duration="0:0:0.4" Easing="CubicEaseOut"/>
+                                </Transitions>
+                            </Border.Transitions>
+                            <Border x:Name="PART_Thumb"
+                                    Width="30"
+                                    Height="25"
+                                    Margin="0,0,0,2"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Bottom"
+                                    CornerRadius="8"
+                                    Background="#16C62A"
+                                    RenderTransform="translate(0px, 0px)">
+                                <Border.Transitions>
+                                    <Transitions>
+                                        <BrushTransition Property="Background" Duration="0:0:0.35" Easing="CubicEaseOut"/>
+                                        <DoubleTransition Property="Width" Duration="0:0:0.35" Easing="CubicEaseOut"/>
+                                        <DoubleTransition Property="Height" Duration="0:0:0.35" Easing="CubicEaseOut"/>
+                                        <CornerRadiusTransition Property="CornerRadius" Duration="0:0:0.35" Easing="CubicEaseOut"/>
+                                        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.35" Easing="CubicEaseOut"/>
+                                    </Transitions>
+                                </Border.Transitions>
+                            </Border>
+                        </Border>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
+        <Style Selector="CheckBox.HardwareSwitch:checked /template/ Border#PART_Track">
+            <Setter Property="Background" Value="#16C62A"/>
+        </Style>
+        <Style Selector="CheckBox.HardwareSwitch:checked /template/ Border#PART_Thumb">
+            <Setter Property="Background" Value="#030405"/>
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="25"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="RenderTransform" Value="translate(0px, -40px)"/>
+        </Style>
+
+
+
+    <Style Selector="Button.ToolChip, DropDownButton.ToolChip">
+      <Setter Property="Background" Value="#1C1C20"/>
+      <Setter Property="Foreground" Value="#CCC"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Height" Value="28"/>
+      <Setter Property="Padding" Value="10,0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+
+    <Style Selector="Button.ToolChip:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#26262C"/>
+    </Style>
+
+    <Style Selector="Border.LogRow">
+      <Setter Property="Background" Value="#101013"/>
+      <Setter Property="CornerRadius" Value="5"/>
+      <Setter Property="Padding" Value="7,4"/>
+    </Style>
+
+    <Style Selector="TextBlock.LogTime">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Foreground" Value="#6B7280"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <Style Selector="Border.LogBadge">
+      <Setter Property="CornerRadius" Value="4"/>
+      <Setter Property="Padding" Value="6,1"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <Style Selector="Border.LogBadge TextBlock">
+      <Setter Property="FontSize" Value="10"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <Style Selector="Border.LogBadge.LogInfo">
+      <Setter Property="Background" Value="#1E3A8A"/>
+    </Style>
+
+    <Style Selector="Border.LogBadge.LogWarn">
+      <Setter Property="Background" Value="#92400E"/>
+    </Style>
+
+    <Style Selector="Border.LogBadge.LogError">
+      <Setter Property="Background" Value="#7F1D1D"/>
+    </Style>
+
+    <Style Selector="Border.LogBadge.LogSuccess">
+      <Setter Property="Background" Value="#14532D"/>
+    </Style>
+
+    <Style Selector="Border.LogChip">
+      <Setter Property="CornerRadius" Value="4"/>
+      <Setter Property="Padding" Value="6,1"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <Style Selector="Border.LogChip TextBlock">
+      <Setter Property="FontSize" Value="10"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <Style Selector="Border.LogChip.SourceApp">
+      <Setter Property="Background" Value="#27272A"/>
+      <Setter Property="TextBlock.Foreground" Value="#A1A1AA"/>
+    </Style>
+
+    <Style Selector="Border.LogChip.SourcePrm">
+      <Setter Property="Background" Value="#2E1065"/>
+      <Setter Property="TextBlock.Foreground" Value="#C4B5FD"/>
+    </Style>
+
+    <Style Selector="TextBlock.LogMessage">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="#D4D4D8"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+
+    <Style Selector="Button.DebugTool">
+      <Setter Property="Background" Value="#1C1C20"/>
+      <Setter Property="Foreground" Value="#E4E4E7"/>
+      <Setter Property="BorderBrush" Value="#26262E"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="12,10"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+
+    <Style Selector="Button.DebugTool:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#26262C"/>
+    </Style>
+
+    <Style Selector="TextBlock.PanelLabel">
+      <Setter Property="FontSize" Value="10"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Foreground" Value="#9CA3AF"/>
+      <Setter Property="LetterSpacing" Value="0.5"/>
+    </Style>
+
+</Styles>

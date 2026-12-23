@@ -1,0 +1,406 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:brmm_exper="using:BRMM_EXPER"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:models="using:BRMM_EXPER.Models"
+             xmlns:local="using:BRMM_EXPER.Models.Pages"
+             xmlns:md="clr-namespace:Markdown.Avalonia;assembly=Markdown.Avalonia"
+             xmlns:ctxt="clr-namespace:ColorTextBlock.Avalonia;assembly=ColorTextBlock.Avalonia"
+             xmlns:core="clr-namespace:BRMM_Core;assembly=BRMM_Core"
+             mc:Ignorable="d"
+             d:DesignWidth="1300"
+             d:DesignHeight="700"
+             x:DataType="core:ModCard_v"
+             x:Class="BRMM_EXPER.Models.Pages.Modpage">
+
+    <UserControl.Styles>
+        <Style Selector="Button.ModLinkBtn">
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="83" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="#1E1E24" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.ModLinkBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#2A2A33" />
+        </Style>
+        <Style Selector="Button.ModLinkBtn:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#16161B" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border CornerRadius="13,0,0,0"
+            ClipToBounds="True"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch">
+        <Grid Background="#121212"
+              HorizontalAlignment="Stretch"
+              VerticalAlignment="Stretch">
+            <Image Source="/Assets/background.jpg"
+                   Stretch="UniformToFill"
+                   Opacity="0.45" />
+
+            <Rectangle Fill="#880B0B0B" />
+
+            <ScrollViewer Padding="20,16"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto">
+                <Grid RowDefinitions="Auto,Auto,*"
+                      ColumnDefinitions="*,*,*,*"
+                      RowSpacing="16"
+                      ColumnSpacing="14"
+                      HorizontalAlignment="Stretch">
+
+                    <Border Grid.Row="0"
+                            Grid.ColumnSpan="4"
+                            Classes="Panel"
+                            Padding="20,18"
+                            HorizontalAlignment="Stretch">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="18">
+                            <Border Grid.Column="0"
+                                    Width="78"
+                                    Height="78"
+                                    CornerRadius="12"
+                                    Background="#F59E0B"
+                                    ClipToBounds="True"
+                                    VerticalAlignment="Center">
+                                <Panel>
+                                    <TextBlock x:Name="ModIconFallbackText"
+                                               Text="??"
+                                               FontSize="28"
+                                               FontWeight="Black"
+                                               Foreground="#FFFFFF"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                    <Image x:Name="ModIconImage"
+                                           Stretch="UniformToFill"
+                                           RenderOptions.BitmapInterpolationMode="MediumQuality"
+                                           IsVisible="False" />
+                                </Panel>
+                            </Border>
+
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                                <TextBlock Text="{Binding Name}"
+                                           FontSize="23"
+                                           FontWeight="Bold"
+                                           Foreground="#FFFFFF" />
+                                <TextBlock Text="{Binding Description}"
+                                           FontSize="14.5"
+                                           Foreground="#FFFFFF"
+                                           TextWrapping="Wrap" />
+                                <TextBlock x:Name="TagsDisplayText"
+                                           FontSize="14"
+                                           Foreground="#FFFFFF"
+                                           TextWrapping="Wrap"
+                                           IsVisible="False" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2"
+                                        Orientation="Horizontal"
+                                        Spacing="8"
+                                        VerticalAlignment="Center">
+                                <ItemsControl x:Name="LinksList" VerticalAlignment="Center" IsVisible="False">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="8" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="local:ModLinkItem">
+                                            <Button Classes="ModLinkBtn"
+                                                    ToolTip.Tip="{Binding Tooltip}"
+                                                    Tag="{Binding Url}"
+                                                    Click="OnLinkClick">
+                                                <PathIcon Data="{Binding IconData}"
+                                                          Width="20"
+                                                          Height="20"
+                                                          Foreground="#FFFFFF"
+                                                          HorizontalAlignment="Center"
+                                                          VerticalAlignment="Center" />
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <Button x:Name="InstallButton"
+                                        Width="44"
+                                        Height="83"
+                                        Classes="CreateButton"
+                                        CornerRadius="8"
+                                        Background="#F59E0B"
+                                        BorderThickness="0"
+                                        Padding="0"
+                                        Cursor="Hand"
+                                        ToolTip.Tip="Install mod">
+                                    <PathIcon Width="20"
+                                              Height="20"
+                                              Foreground="#FFFFFF"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              Data="M11,13H6q-0.42,0-0.71-0.29Q5,12.43 5,12t0.29-0.71T6,11h5V6q0-0.43 0.29-0.71T12,5t0.71,0.29T13,6v5h5q0.43,0 0.71,0.29T19,12t-0.29,0.71T18,13H13v5q0,0.43-0.29,0.71T12,19t-0.71-0.29Q11,18.43 11,18V13Z" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="1" Grid.Column="0" Classes="Panel" Padding="24,20" MinHeight="104">
+                        <StackPanel Spacing="8" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Downloads}"
+                                       FontSize="32"
+                                       FontWeight="Bold"
+                                       Foreground="#FFFFFF" />
+                            <TextBlock Text="TOTAL DOWNLOADS"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="#FFFFFF"
+                                       Opacity="0.7"
+                                       LetterSpacing="0.6" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="1" Grid.Column="1" Classes="Panel" Padding="24,20" MinHeight="104">
+                        <StackPanel Spacing="8" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Follows}"
+                                       FontSize="32"
+                                       FontWeight="Bold"
+                                       Foreground="#FFFFFF" />
+                            <TextBlock Text="FOLLOWS"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="#FFFFFF"
+                                       Opacity="0.7"
+                                       LetterSpacing="0.6" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="1" Grid.Column="2" Classes="Panel" Padding="24,20" MinHeight="104">
+                        <StackPanel Spacing="8" VerticalAlignment="Center">
+                            <TextBlock x:Name="SupportedVersionsDisplayText"
+                                       Text="-"
+                                       FontSize="32"
+                                       FontWeight="Bold"
+                                       Foreground="#FFFFFF"
+                                       TextWrapping="Wrap" />
+                            <TextBlock Text="SUPPORTED BR VERSIONS"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="#FFFFFF"
+                                       Opacity="0.7"
+                                       LetterSpacing="0.6" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="1" Grid.Column="3" Classes="Panel" Padding="24,20" MinHeight="104">
+                        <StackPanel Spacing="8" VerticalAlignment="Center">
+                            <TextBlock x:Name="CreatedAtDisplayText"
+                                       Text="-"
+                                       FontSize="32"
+                                       FontWeight="Bold"
+                                       Foreground="#FFFFFF"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="LAST TIME UPDATED"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="#FFFFFF"
+                                       Opacity="0.7"
+                                       LetterSpacing="0.6" />
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Spacing="4" Margin="0,0,6,0">
+                        <TextBlock Text="Description:"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   Foreground="#FFFFFF"
+                                   Margin="0,4,0,4" />
+
+                        <md:MarkdownScrollViewer x:Name="DescriptionViewer"
+                                                 MinHeight="120">
+                            <md:MarkdownScrollViewer.Styles>
+                                <Style Selector="ctxt|CTextBlock">
+                                    <Setter Property="Foreground" Value="#FFFFFF" />
+                                </Style>
+                                <Style Selector="ctxt|CTextBlock.Heading1">
+                                    <Setter Property="Foreground" Value="#FFFFFF" />
+                                </Style>
+                                <Style Selector="ctxt|CTextBlock.Heading2">
+                                    <Setter Property="Foreground" Value="#FFFFFF" />
+                                </Style>
+                                <Style Selector="ctxt|CTextBlock.Heading3">
+                                    <Setter Property="Foreground" Value="#FFFFFF" />
+                                </Style>
+                                <Style Selector="ctxt|CTextBlock.Heading4">
+                                    <Setter Property="Foreground" Value="#FFFFFF" />
+                                </Style>
+                                <Style Selector="ctxt|CTextBlock.Heading5">
+                                    <Setter Property="Foreground" Value="#FFFFFF" />
+                                </Style>
+                                <Style Selector="ctxt|CTextBlock.Heading6">
+                                    <Setter Property="Foreground" Value="#FFFFFF" />
+                                </Style>
+                                <Style Selector="TextBlock">
+                                    <Setter Property="Foreground" Value="#FFFFFF" />
+                                </Style>
+                            </md:MarkdownScrollViewer.Styles>
+                        </md:MarkdownScrollViewer>
+                    </StackPanel>
+
+                    <Border Grid.Row="2"
+                            Grid.Column="3"
+                            Classes="Panel"
+                            Padding="18,16"
+                            MinHeight="280"
+                            VerticalAlignment="Top">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Creators"
+                                       FontSize="17"
+                                       FontWeight="Bold"
+                                       Foreground="#FFFFFF"
+                                       Margin="0,0,0,2" />
+
+                            <!-- OWNER -->
+                            <StackPanel x:Name="OwnerSection" Spacing="6" IsVisible="False">
+                                <TextBlock Text="OWNER"
+                                           FontSize="10"
+                                           FontWeight="Bold"
+                                           Foreground="#FFFFFF"
+                                           Opacity="0.7"
+                                           LetterSpacing="0.5" />
+
+                                <Border Classes="CreatorRow">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                        <Border Classes="Badge" Background="#F59E0B" ClipToBounds="True">
+                                            <Panel>
+                                                <TextBlock x:Name="OwnerInitialText"
+                                                           Text="??"
+                                                           FontSize="12"
+                                                           FontWeight="Black"
+                                                           Foreground="#FFFFFF"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center" />
+                                                <Image x:Name="OwnerAvatarImage"
+                                                       Stretch="UniformToFill"
+                                                       RenderOptions.BitmapInterpolationMode="MediumQuality"
+                                                       IsVisible="False" />
+                                            </Panel>
+                                        </Border>
+                                        <TextBlock x:Name="OwnerNameText"
+                                                   Grid.Column="1"
+                                                   Text=""
+                                                   FontSize="12.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#FFFFFF"
+                                                   VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- MEMBERS (owner excluded) -->
+                            <StackPanel x:Name="MembersSection" Spacing="6" IsVisible="False" Margin="0,6,0,0">
+                                <TextBlock Text="MEMBERS"
+                                           FontSize="10"
+                                           FontWeight="Bold"
+                                           Foreground="#FFFFFF"
+                                           Opacity="0.7"
+                                           LetterSpacing="0.5" />
+
+                                <ItemsControl x:Name="MembersList">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Spacing="8" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="local:ContributorItem">
+                                            <Border Classes="CreatorRow">
+                                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                                    <Border Classes="Badge" Background="#27272A" ClipToBounds="True">
+                                                        <Panel>
+                                                            <TextBlock Text="{Binding Initials}"
+                                                                       IsVisible="{Binding HasNoAvatar}"
+                                                                       FontSize="11"
+                                                                       FontWeight="Bold"
+                                                                       Foreground="#FFFFFF"
+                                                                       HorizontalAlignment="Center"
+                                                                       VerticalAlignment="Center" />
+                                                            <Image Source="{Binding Avatar}"
+                                                                   IsVisible="{Binding HasAvatar}"
+                                                                   Stretch="UniformToFill"
+                                                                   RenderOptions.BitmapInterpolationMode="MediumQuality" />
+                                                        </Panel>
+                                                    </Border>
+                                                    <TextBlock Grid.Column="1"
+                                                               Text="{Binding Username}"
+                                                               FontSize="12"
+                                                               Foreground="#FFFFFF"
+                                                               VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+
+                            <!-- BETA TESTERS -->
+                            <StackPanel x:Name="BetaTestersSection" Spacing="6" IsVisible="False" Margin="0,6,0,0">
+                                <TextBlock Text="BETA TESTERS"
+                                           FontSize="10"
+                                           FontWeight="Bold"
+                                           Foreground="#FFFFFF"
+                                           Opacity="0.7"
+                                           LetterSpacing="0.5" />
+
+                                <ItemsControl x:Name="BetaTestersList">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Spacing="8" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="local:ContributorItem">
+                                            <Border Classes="CreatorRow">
+                                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                                    <Border Classes="Badge" Background="#1E3A8A" ClipToBounds="True">
+                                                        <Panel>
+                                                            <TextBlock Text="{Binding Initials}"
+                                                                       IsVisible="{Binding HasNoAvatar}"
+                                                                       FontSize="11"
+                                                                       FontWeight="Bold"
+                                                                       Foreground="#FFFFFF"
+                                                                       HorizontalAlignment="Center"
+                                                                       VerticalAlignment="Center" />
+                                                            <Image Source="{Binding Avatar}"
+                                                                   IsVisible="{Binding HasAvatar}"
+                                                                   Stretch="UniformToFill"
+                                                                   RenderOptions.BitmapInterpolationMode="MediumQuality" />
+                                                        </Panel>
+                                                    </Border>
+                                                    <TextBlock Grid.Column="1"
+                                                               Text="{Binding Username}"
+                                                               FontSize="12"
+                                                               Foreground="#FFFFFF"
+                                                               VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                </Grid>
+            </ScrollViewer>
+        </Grid>
+    </Border>
+</UserControl>

@@ -1,0 +1,1692 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v11.0/linux-x64",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v11.0": {},
+    ".NETCoreApp,Version=v11.0/linux-x64": {
+      "BRMM/0.4.6": {
+        "dependencies": {
+          "Avalonia": "12.2.1",
+          "Avalonia.Desktop": "12.2.1",
+          "Avalonia.Fonts.Inter": "12.2.1",
+          "Avalonia.Themes.Fluent2": "12.2.1",
+          "BRMM_Core": "1.0.0",
+          "CommunityToolkit.Mvvm": "8.4.2",
+          "DiscordRichPresence": "1.6.1.70",
+          "Markdown.Avalonia": "12.0.2",
+          "Svg.Controls.Skia.Avalonia": "12.2.0.1",
+          "System.Security.Cryptography.ProtectedData": "11.0.1",
+          "runtimepack.Microsoft.NETCore.App.Runtime.linux-x64": "11.0.1"
+        },
+        "runtime": {
+          "BRMM.dll": {}
+        }
+      },
+      "runtimepack.Microsoft.NETCore.App.Runtime.linux-x64/11.0.1": {
+        "runtime": {
+          "Microsoft.CSharp.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "Microsoft.Extensions.Caching.Abstractions.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "Microsoft.Extensions.Configuration.Abstractions.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "Microsoft.Extensions.DependencyInjection.Abstractions.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "Microsoft.Extensions.Diagnostics.Abstractions.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "Microsoft.Extensions.FileProviders.Abstractions.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "Microsoft.Extensions.Hosting.Abstractions.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "Microsoft.Extensions.Logging.Abstractions.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "Microsoft.Extensions.Options.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "Microsoft.Extensions.Primitives.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "Microsoft.VisualBasic.Core.dll": {
+            "assemblyVersion": "16.0.0.0",
+            "fileVersion": "16.0.126.57004"
+          },
+          "Microsoft.VisualBasic.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "Microsoft.Win32.Primitives.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "Microsoft.Win32.Registry.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.AppContext.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Buffers.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Collections.Concurrent.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Collections.Immutable.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Collections.NonGeneric.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Collections.Specialized.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Collections.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.ComponentModel.Annotations.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.ComponentModel.DataAnnotations.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.ComponentModel.EventBasedAsync.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.ComponentModel.Primitives.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.ComponentModel.TypeConverter.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.ComponentModel.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Configuration.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Console.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Core.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Data.Common.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Data.DataSetExtensions.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Data.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Diagnostics.Contracts.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Diagnostics.Debug.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Diagnostics.DiagnosticSource.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Diagnostics.FileVersionInfo.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Diagnostics.Process.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Diagnostics.StackTrace.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Diagnostics.TextWriterTraceListener.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Diagnostics.Tools.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Diagnostics.TraceSource.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Diagnostics.Tracing.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Drawing.Primitives.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Drawing.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Dynamic.Runtime.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Formats.Asn1.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Formats.Tar.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Globalization.Calendars.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Globalization.Extensions.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Globalization.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.IO.Compression.Brotli.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.IO.Compression.FileSystem.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.IO.Compression.ZipFile.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.IO.Compression.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.IO.FileSystem.AccessControl.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.IO.FileSystem.DriveInfo.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.IO.FileSystem.Primitives.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.IO.FileSystem.Watcher.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.IO.FileSystem.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.IO.IsolatedStorage.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.IO.MemoryMappedFiles.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.IO.Pipelines.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.IO.Pipes.AccessControl.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.IO.Pipes.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.IO.UnmanagedMemoryStream.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.IO.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Linq.AsyncEnumerable.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Linq.Expressions.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Linq.Parallel.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Linq.Queryable.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Linq.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Memory.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Net.Http.Json.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Net.Http.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Net.HttpListener.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Net.Mail.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Net.NameResolution.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Net.NetworkInformation.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Net.Ping.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Net.Primitives.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Net.Quic.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Net.Requests.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Net.Security.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Net.ServerSentEvents.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Net.ServicePoint.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Net.Sockets.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Net.WebClient.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Net.WebHeaderCollection.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Net.WebProxy.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Net.WebSockets.Client.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Net.WebSockets.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Net.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Numerics.Vectors.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Numerics.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.ObjectModel.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Private.CoreLib.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Private.DataContractSerialization.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Private.Uri.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Private.Xml.Linq.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Private.Xml.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Reflection.DispatchProxy.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Reflection.Emit.ILGeneration.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Reflection.Emit.Lightweight.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Reflection.Emit.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Reflection.Extensions.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Reflection.Metadata.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Reflection.Primitives.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Reflection.TypeExtensions.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Reflection.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Resources.Reader.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Resources.ResourceManager.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Resources.Writer.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Runtime.CompilerServices.Unsafe.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Runtime.CompilerServices.VisualC.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Runtime.Extensions.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Runtime.Handles.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Runtime.InteropServices.JavaScript.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Runtime.InteropServices.RuntimeInformation.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Runtime.InteropServices.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Runtime.Intrinsics.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Runtime.Loader.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Runtime.Numerics.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Runtime.Serialization.Formatters.dll": {
+            "assemblyVersion": "8.1.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Runtime.Serialization.Json.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Runtime.Serialization.Primitives.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Runtime.Serialization.Xml.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Runtime.Serialization.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Runtime.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Security.AccessControl.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Security.Claims.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Security.Cryptography.Algorithms.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Security.Cryptography.Cng.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Security.Cryptography.Csp.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Security.Cryptography.Encoding.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Security.Cryptography.OpenSsl.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Security.Cryptography.Primitives.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Security.Cryptography.X509Certificates.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Security.Cryptography.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Security.Principal.Windows.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Security.Principal.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Security.SecureString.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Security.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.ServiceModel.Web.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.ServiceProcess.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Text.Encoding.CodePages.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Text.Encoding.Extensions.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Text.Encoding.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Text.Encodings.Web.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Text.Json.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Text.RegularExpressions.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Threading.AccessControl.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Threading.Channels.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Threading.Overlapped.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Threading.Tasks.Dataflow.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Threading.Tasks.Extensions.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Threading.Tasks.Parallel.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Threading.Tasks.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Threading.Thread.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Threading.ThreadPool.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Threading.Timer.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Threading.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Transactions.Local.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Transactions.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.ValueTuple.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Web.HttpUtility.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Web.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Windows.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Xml.Linq.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Xml.ReaderWriter.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Xml.Serialization.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Xml.XDocument.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Xml.XPath.XDocument.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Xml.XPath.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Xml.XmlDocument.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Xml.XmlSerializer.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.Xml.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "System.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "WindowsBase.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "mscorlib.dll": {
+            "assemblyVersion": "4.0.0.0",
+            "fileVersion": "11.0.126.57004"
+          },
+          "netstandard.dll": {
+            "assemblyVersion": "2.1.0.0",
+            "fileVersion": "11.0.126.57004"
+          }
+        },
+        "native": {
+          "createdump": {
+            "fileVersion": "0.0.0.0"
+          },
+          "libSystem.Globalization.Native.so": {
+            "fileVersion": "0.0.0.0"
+          },
+          "libSystem.IO.Compression.Native.so": {
+            "fileVersion": "0.0.0.0"
+          },
+          "libSystem.Native.so": {
+            "fileVersion": "0.0.0.0"
+          },
+          "libSystem.Net.Security.Native.so": {
+            "fileVersion": "0.0.0.0"
+          },
+          "libSystem.Security.Cryptography.Native.OpenSsl.so": {
+            "fileVersion": "0.0.0.0"
+          },
+          "libclrgc.so": {
+            "fileVersion": "0.0.0.0"
+          },
+          "libclrgcexp.so": {
+            "fileVersion": "0.0.0.0"
+          },
+          "libclrjit.so": {
+            "fileVersion": "0.0.0.0"
+          },
+          "libcoreclr.so": {
+            "fileVersion": "0.0.0.0"
+          },
+          "libcoreclrtraceptprovider.so": {
+            "fileVersion": "0.0.0.0"
+          },
+          "libhostfxr.so": {
+            "fileVersion": "0.0.0.0"
+          },
+          "libhostpolicy.so": {
+            "fileVersion": "0.0.0.0"
+          },
+          "libmscordaccore.so": {
+            "fileVersion": "0.0.0.0"
+          },
+          "libmscordbi.so": {
+            "fileVersion": "0.0.0.0"
+          }
+        }
+      },
+      "Avalonia/12.2.1": {
+        "dependencies": {
+          "Avalonia.Remote.Protocol": "12.2.1",
+          "MicroCom.Runtime": "0.11.7"
+        },
+        "runtime": {
+          "lib/net10.0/Avalonia.Base.dll": {
+            "assemblyVersion": "12.2.1.0",
+            "fileVersion": "12.2.1.0",
+            "localPath": "Avalonia.Base.dll"
+          },
+          "lib/net10.0/Avalonia.Controls.dll": {
+            "assemblyVersion": "12.2.1.0",
+            "fileVersion": "12.2.1.0",
+            "localPath": "Avalonia.Controls.dll"
+          },
+          "lib/net10.0/Avalonia.DesignerSupport.dll": {
+            "assemblyVersion": "0.7.0.0",
+            "fileVersion": "0.7.0.0",
+            "localPath": "Avalonia.DesignerSupport.dll"
+          },
+          "lib/net10.0/Avalonia.Dialogs.dll": {
+            "assemblyVersion": "12.2.1.0",
+            "fileVersion": "12.2.1.0",
+            "localPath": "Avalonia.Dialogs.dll"
+          },
+          "lib/net10.0/Avalonia.Markup.Xaml.dll": {
+            "assemblyVersion": "12.2.1.0",
+            "fileVersion": "12.2.1.0",
+            "localPath": "Avalonia.Markup.Xaml.dll"
+          },
+          "lib/net10.0/Avalonia.Markup.dll": {
+            "assemblyVersion": "12.2.1.0",
+            "fileVersion": "12.2.1.0",
+            "localPath": "Avalonia.Markup.dll"
+          },
+          "lib/net10.0/Avalonia.Metal.dll": {
+            "assemblyVersion": "12.2.1.0",
+            "fileVersion": "12.2.1.0",
+            "localPath": "Avalonia.Metal.dll"
+          },
+          "lib/net10.0/Avalonia.MicroCom.dll": {
+            "assemblyVersion": "12.2.1.0",
+            "fileVersion": "12.2.1.0",
+            "localPath": "Avalonia.MicroCom.dll"
+          },
+          "lib/net10.0/Avalonia.OpenGL.dll": {
+            "assemblyVersion": "12.2.1.0",
+            "fileVersion": "12.2.1.0",
+            "localPath": "Avalonia.OpenGL.dll"
+          },
+          "lib/net10.0/Avalonia.Vulkan.dll": {
+            "assemblyVersion": "12.2.1.0",
+            "fileVersion": "12.2.1.0",
+            "localPath": "Avalonia.Vulkan.dll"
+          },
+          "lib/net10.0/Avalonia.dll": {
+            "assemblyVersion": "12.2.1.0",
+            "fileVersion": "12.2.1.0",
+            "localPath": "Avalonia.dll"
+          }
+        }
+      },
+      "Avalonia.AvaloniaEdit/12.0.0": {
+        "dependencies": {
+          "Avalonia": "12.2.1"
+        },
+        "runtime": {
+          "lib/net10.0/AvaloniaEdit.dll": {
+            "assemblyVersion": "12.0.0.0",
+            "fileVersion": "12.0.0.0",
+            "localPath": "AvaloniaEdit.dll"
+          }
+        },
+        "resources": {
+          "lib/net10.0/zh-Hans/AvaloniaEdit.resources.dll": {
+            "locale": "zh-Hans",
+            "localPath": "zh-Hans/AvaloniaEdit.resources.dll"
+          }
+        }
+      },
+      "Avalonia.Desktop/12.2.1": {
+        "dependencies": {
+          "Avalonia": "12.2.1",
+          "Avalonia.HarfBuzz": "12.2.1",
+          "Avalonia.Native": "12.2.1",
+          "Avalonia.Skia": "12.2.1",
+          "Avalonia.Win32": "12.2.1",
+          "Avalonia.X11": "12.2.1"
+        },
+        "runtime": {
+          "lib/net10.0/Avalonia.Desktop.dll": {
+            "assemblyVersion": "12.2.1.0",
+            "fileVersion": "12.2.1.0",
+            "localPath": "Avalonia.Desktop.dll"
+          }
+        }
+      },
+      "Avalonia.Fonts.Inter/12.2.1": {
+        "dependencies": {
+          "Avalonia": "12.2.1"
+        },
+        "runtime": {
+          "lib/net10.0/Avalonia.Fonts.Inter.dll": {
+            "assemblyVersion": "12.2.1.0",
+            "fileVersion": "12.2.1.0",
+            "localPath": "Avalonia.Fonts.Inter.dll"
+          }
+        }
+      },
+      "Avalonia.FreeDesktop/12.2.1": {
+        "dependencies": {
+          "Avalonia": "12.2.1",
+          "Tmds.DBus.Protocol": "0.94.1"
+        },
+        "runtime": {
+          "lib/net10.0/Avalonia.FreeDesktop.dll": {
+            "assemblyVersion": "12.2.1.0",
+            "fileVersion": "12.2.1.0",
+            "localPath": "Avalonia.FreeDesktop.dll"
+          }
+        }
+      },
+      "Avalonia.FreeDesktop.AtSpi/12.2.1": {
+        "dependencies": {
+          "Avalonia": "12.2.1"
+        },
+        "runtime": {
+          "lib/net10.0/Avalonia.FreeDesktop.AtSpi.dll": {
+            "assemblyVersion": "12.2.1.0",
+            "fileVersion": "12.2.1.0",
+            "localPath": "Avalonia.FreeDesktop.AtSpi.dll"
+          }
+        }
+      },
+      "Avalonia.HarfBuzz/12.2.1": {
+        "dependencies": {
+          "Avalonia": "12.2.1",
+          "HarfBuzzSharp": "14.4.0",
+          "HarfBuzzSharp.NativeAssets.Linux": "14.4.0"
+        },
+        "runtime": {
+          "lib/net10.0/Avalonia.HarfBuzz.dll": {
+            "assemblyVersion": "12.2.1.0",
+            "fileVersion": "12.2.1.0",
+            "localPath": "Avalonia.HarfBuzz.dll"
+          }
+        }
+      },
+      "Avalonia.Native/12.2.1": {
+        "dependencies": {
+          "Avalonia": "12.2.1"
+        },
+        "runtime": {
+          "lib/net10.0/Avalonia.Native.dll": {
+            "assemblyVersion": "12.2.1.0",
+            "fileVersion": "12.2.1.0",
+            "localPath": "Avalonia.Native.dll"
+          }
+        }
+      },
+      "Avalonia.Remote.Protocol/12.2.1": {
+        "runtime": {
+          "lib/net10.0/Avalonia.Remote.Protocol.dll": {
+            "assemblyVersion": "12.2.1.0",
+            "fileVersion": "12.2.1.0",
+            "localPath": "Avalonia.Remote.Protocol.dll"
+          }
+        }
+      },
+      "Avalonia.Skia/12.2.1": {
+        "dependencies": {
+          "Avalonia": "12.2.1",
+          "SkiaSharp": "4.151.1",
+          "SkiaSharp.NativeAssets.Linux": "4.151.1"
+        },
+        "runtime": {
+          "lib/net10.0/Avalonia.Skia.dll": {
+            "assemblyVersion": "12.2.1.0",
+            "fileVersion": "12.2.1.0",
+            "localPath": "Avalonia.Skia.dll"
+          }
+        }
+      },
+      "Avalonia.Themes.Fluent2/12.2.1": {
+        "dependencies": {
+          "Avalonia": "12.2.1"
+        },
+        "runtime": {
+          "lib/net10.0/Avalonia.Themes.Fluent2.dll": {
+            "assemblyVersion": "12.2.1.0",
+            "fileVersion": "12.2.1.0",
+            "localPath": "Avalonia.Themes.Fluent2.dll"
+          }
+        }
+      },
+      "Avalonia.Win32/12.2.1": {
+        "dependencies": {
+          "Avalonia": "12.2.1"
+        },
+        "runtime": {
+          "lib/net10.0/Avalonia.Win32.Automation.dll": {
+            "assemblyVersion": "12.2.1.0",
+            "fileVersion": "12.2.1.0",
+            "localPath": "Avalonia.Win32.Automation.dll"
+          },
+          "lib/net10.0/Avalonia.Win32.dll": {
+            "assemblyVersion": "12.2.1.0",
+            "fileVersion": "12.2.1.0",
+            "localPath": "Avalonia.Win32.dll"
+          }
+        }
+      },
+      "Avalonia.X11/12.2.1": {
+        "dependencies": {
+          "Avalonia": "12.2.1",
+          "Avalonia.FreeDesktop": "12.2.1",
+          "Avalonia.FreeDesktop.AtSpi": "12.2.1",
+          "Avalonia.Skia": "12.2.1"
+        },
+        "runtime": {
+          "lib/net10.0/Avalonia.X11.dll": {
+            "assemblyVersion": "12.2.1.0",
+            "fileVersion": "12.2.1.0",
+            "localPath": "Avalonia.X11.dll"
+          }
+        }
+      },
+      "ColorDocument.Avalonia/12.0.2": {
+        "dependencies": {
+          "Avalonia": "12.2.1",
+          "ColorTextBlock.Avalonia": "12.0.2"
+        },
+        "runtime": {
+          "lib/net10.0/ColorDocument.Avalonia.dll": {
+            "assemblyVersion": "12.0.2.0",
+            "fileVersion": "12.0.2.0",
+            "localPath": "ColorDocument.Avalonia.dll"
+          }
+        }
+      },
+      "ColorTextBlock.Avalonia/12.0.2": {
+        "dependencies": {
+          "Avalonia": "12.2.1"
+        },
+        "runtime": {
+          "lib/net10.0/ColorTextBlock.Avalonia.dll": {
+            "assemblyVersion": "12.0.2.0",
+            "fileVersion": "12.0.2.0",
+            "localPath": "ColorTextBlock.Avalonia.dll"
+          }
+        }
+      },
+      "CommunityToolkit.Mvvm/8.4.2": {
+        "runtime": {
+          "lib/net8.0/CommunityToolkit.Mvvm.dll": {
+            "assemblyVersion": "8.4.0.0",
+            "fileVersion": "8.4.2.1",
+            "localPath": "CommunityToolkit.Mvvm.dll"
+          }
+        }
+      },
+      "DiscordRichPresence/1.6.1.70": {
+        "dependencies": {
+          "Newtonsoft.Json": "13.0.1"
+        },
+        "runtime": {
+          "lib/net9.0/DiscordRPC.dll": {
+            "assemblyVersion": "1.6.1.70",
+            "fileVersion": "1.6.1.70",
+            "localPath": "DiscordRPC.dll"
+          }
+        }
+      },
+      "ExCSS/4.3.2": {
+        "runtime": {
+          "lib/net10.0/ExCSS.dll": {
+            "assemblyVersion": "4.3.2.0",
+            "fileVersion": "4.3.2.0",
+            "localPath": "ExCSS.dll"
+          }
+        }
+      },
+      "HarfBuzzSharp/14.4.0": {
+        "runtime": {
+          "lib/net10.0/HarfBuzzSharp.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "14.4.0.0",
+            "localPath": "HarfBuzzSharp.dll"
+          }
+        }
+      },
+      "HarfBuzzSharp.NativeAssets.Linux/14.4.0": {
+        "native": {
+          "runtimes/linux-x64/native/libHarfBuzzSharp.so": {
+            "fileVersion": "0.0.0.0",
+            "localPath": "libHarfBuzzSharp.so"
+          }
+        }
+      },
+      "HtmlAgilityPack/1.11.42": {
+        "runtime": {
+          "lib/netstandard2.0/HtmlAgilityPack.dll": {
+            "assemblyVersion": "1.11.42.0",
+            "fileVersion": "1.11.42.0",
+            "localPath": "HtmlAgilityPack.dll"
+          }
+        }
+      },
+      "Markdown.Avalonia/12.0.2": {
+        "dependencies": {
+          "Markdown.Avalonia.Html": "12.0.2",
+          "Markdown.Avalonia.Svg": "12.0.2",
+          "Markdown.Avalonia.SyntaxHigh": "12.0.2",
+          "Markdown.Avalonia.Tight": "12.0.2"
+        },
+        "runtime": {
+          "lib/net10.0/Markdown.Avalonia.Full.dll": {
+            "assemblyVersion": "12.0.2.0",
+            "fileVersion": "12.0.2.0",
+            "localPath": "Markdown.Avalonia.Full.dll"
+          }
+        }
+      },
+      "Markdown.Avalonia.Html/12.0.2": {
+        "dependencies": {
+          "Avalonia": "12.2.1",
+          "ColorDocument.Avalonia": "12.0.2",
+          "ColorTextBlock.Avalonia": "12.0.2",
+          "HtmlAgilityPack": "1.11.42",
+          "Markdown.Avalonia.SyntaxHigh": "12.0.2",
+          "Markdown.Avalonia.Tight": "12.0.2"
+        },
+        "runtime": {
+          "lib/net10.0/Markdown.Avalonia.Html.dll": {
+            "assemblyVersion": "12.0.2.0",
+            "fileVersion": "12.0.2.0",
+            "localPath": "Markdown.Avalonia.Html.dll"
+          }
+        }
+      },
+      "Markdown.Avalonia.Svg/12.0.2": {
+        "dependencies": {
+          "Avalonia": "12.2.1",
+          "Markdown.Avalonia.Tight": "12.0.2",
+          "Svg.Controls.Avalonia": "12.0.0.1"
+        },
+        "runtime": {
+          "lib/net10.0/Markdown.Avalonia.Svg.dll": {
+            "assemblyVersion": "12.0.2.0",
+            "fileVersion": "12.0.2.0",
+            "localPath": "Markdown.Avalonia.Svg.dll"
+          }
+        }
+      },
+      "Markdown.Avalonia.SyntaxHigh/12.0.2": {
+        "dependencies": {
+          "Avalonia": "12.2.1",
+          "Avalonia.AvaloniaEdit": "12.0.0"
+        },
+        "runtime": {
+          "lib/net10.0/Markdown.Avalonia.SyntaxHigh.dll": {
+            "assemblyVersion": "12.0.2.0",
+            "fileVersion": "12.0.2.0",
+            "localPath": "Markdown.Avalonia.SyntaxHigh.dll"
+          }
+        }
+      },
+      "Markdown.Avalonia.Tight/12.0.2": {
+        "dependencies": {
+          "Avalonia": "12.2.1",
+          "ColorDocument.Avalonia": "12.0.2",
+          "ColorTextBlock.Avalonia": "12.0.2"
+        },
+        "runtime": {
+          "lib/net10.0/Markdown.Avalonia.dll": {
+            "assemblyVersion": "12.0.2.0",
+            "fileVersion": "12.0.2.0",
+            "localPath": "Markdown.Avalonia.dll"
+          }
+        }
+      },
+      "MicroCom.Runtime/0.11.7": {
+        "runtime": {
+          "lib/net8.0/MicroCom.Runtime.dll": {
+            "assemblyVersion": "0.11.7.0",
+            "fileVersion": "0.11.7.0",
+            "localPath": "MicroCom.Runtime.dll"
+          }
+        }
+      },
+      "Newtonsoft.Json/13.0.1": {
+        "runtime": {
+          "lib/netstandard2.0/Newtonsoft.Json.dll": {
+            "assemblyVersion": "13.0.0.0",
+            "fileVersion": "13.0.1.25517",
+            "localPath": "Newtonsoft.Json.dll"
+          }
+        }
+      },
+      "ShimSkiaSharp/5.2.5": {
+        "runtime": {
+          "lib/net10.0/ShimSkiaSharp.dll": {
+            "assemblyVersion": "5.2.5.0",
+            "fileVersion": "5.2.5.0",
+            "localPath": "ShimSkiaSharp.dll"
+          }
+        }
+      },
+      "SkiaSharp/4.151.1": {
+        "runtime": {
+          "lib/net10.0/SkiaSharp.dll": {
+            "assemblyVersion": "4.151.0.0",
+            "fileVersion": "4.151.1.0",
+            "localPath": "SkiaSharp.dll"
+          }
+        }
+      },
+      "SkiaSharp.NativeAssets.Linux/4.151.1": {
+        "native": {
+          "runtimes/linux-x64/native/libSkiaSharp.so": {
+            "fileVersion": "0.0.0.0",
+            "localPath": "libSkiaSharp.so"
+          }
+        }
+      },
+      "Svg.Animation/5.2.5": {
+        "dependencies": {
+          "ShimSkiaSharp": "5.2.5",
+          "SkiaSharp": "4.151.1",
+          "Svg.Custom": "5.2.5",
+          "Svg.Model": "5.2.5"
+        },
+        "runtime": {
+          "lib/net10.0/Svg.Animation.dll": {
+            "assemblyVersion": "5.2.5.0",
+            "fileVersion": "5.2.5.0",
+            "localPath": "Svg.Animation.dll"
+          }
+        }
+      },
+      "Svg.Controls.Avalonia/12.0.0.1": {
+        "dependencies": {
+          "Avalonia": "12.2.1",
+          "Svg.Model": "5.2.5",
+          "Svg.SceneGraph": "5.2.5"
+        },
+        "runtime": {
+          "lib/net10.0/Svg.Controls.Avalonia.dll": {
+            "assemblyVersion": "12.0.0.1",
+            "fileVersion": "12.0.0.1",
+            "localPath": "Svg.Controls.Avalonia.dll"
+          }
+        }
+      },
+      "Svg.Controls.Skia.Avalonia/12.2.0.1": {
+        "dependencies": {
+          "Avalonia.Skia": "12.2.1",
+          "SkiaSharp.NativeAssets.Linux": "4.151.1",
+          "Svg.Skia": "5.2.5"
+        },
+        "runtime": {
+          "lib/net10.0/Svg.Controls.Skia.Avalonia.dll": {
+            "assemblyVersion": "12.2.0.1",
+            "fileVersion": "12.2.0.1",
+            "localPath": "Svg.Controls.Skia.Avalonia.dll"
+          }
+        }
+      },
+      "Svg.Custom/5.2.5": {
+        "dependencies": {
+          "ExCSS": "4.3.2"
+        },
+        "runtime": {
+          "lib/net10.0/Svg.Custom.dll": {
+            "assemblyVersion": "5.2.5.0",
+            "fileVersion": "5.2.5.0",
+            "localPath": "Svg.Custom.dll"
+          }
+        }
+      },
+      "Svg.Model/5.2.5": {
+        "dependencies": {
+          "ShimSkiaSharp": "5.2.5",
+          "Svg.Custom": "5.2.5"
+        },
+        "runtime": {
+          "lib/net10.0/Svg.Model.dll": {
+            "assemblyVersion": "5.2.5.0",
+            "fileVersion": "5.2.5.0",
+            "localPath": "Svg.Model.dll"
+          }
+        }
+      },
+      "Svg.SceneGraph/5.2.5": {
+        "dependencies": {
+          "ShimSkiaSharp": "5.2.5",
+          "Svg.Custom": "5.2.5",
+          "Svg.Model": "5.2.5"
+        },
+        "runtime": {
+          "lib/net10.0/Svg.SceneGraph.dll": {
+            "assemblyVersion": "5.2.5.0",
+            "fileVersion": "5.2.5.0",
+            "localPath": "Svg.SceneGraph.dll"
+          }
+        }
+      },
+      "Svg.Skia/5.2.5": {
+        "dependencies": {
+          "HarfBuzzSharp": "14.4.0",
+          "HarfBuzzSharp.NativeAssets.Linux": "14.4.0",
+          "SkiaSharp": "4.151.1",
+          "Svg.Animation": "5.2.5",
+          "Svg.Custom": "5.2.5",
+          "Svg.Model": "5.2.5",
+          "Svg.SceneGraph": "5.2.5"
+        },
+        "runtime": {
+          "lib/net10.0/Svg.Skia.dll": {
+            "assemblyVersion": "5.2.5.0",
+            "fileVersion": "5.2.5.0",
+            "localPath": "Svg.Skia.dll"
+          }
+        }
+      },
+      "System.Security.Cryptography.ProtectedData/11.0.1": {
+        "runtime": {
+          "lib/net11.0/System.Security.Cryptography.ProtectedData.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.126.57004",
+            "localPath": "System.Security.Cryptography.ProtectedData.dll"
+          }
+        }
+      },
+      "Tmds.DBus.Protocol/0.94.1": {
+        "runtime": {
+          "lib/net9.0/Tmds.DBus.Protocol.dll": {
+            "assemblyVersion": "0.94.1.0",
+            "fileVersion": "0.94.1.0",
+            "localPath": "Tmds.DBus.Protocol.dll"
+          }
+        }
+      },
+      "BRMM_Core/1.0.0": {
+        "runtime": {
+          "BRMM_Core.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "BRMM/0.4.6": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "runtimepack.Microsoft.NETCore.App.Runtime.linux-x64/11.0.1": {
+      "type": "runtimepack",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Avalonia/12.2.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-3OeS94XuqNelXFQSQ4Sl/0P7QMdrTQtjINvoddPF8AEDCeNlN8M9Mu3q0KSPSc6xev51xv6g+HlrHfc3hp4ArA==",
+      "path": "avalonia/12.2.1",
+      "hashPath": "avalonia.12.2.1.nupkg.sha512"
+    },
+    "Avalonia.AvaloniaEdit/12.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-VNfaYdTbiQ2DlSkSMoLg4DhTbQmQR0cFT6nqEqLkaYGLjBWmUdv5BNIuoObK4c9cgzFqnEJXBaOp4R/bxgFKfQ==",
+      "path": "avalonia.avaloniaedit/12.0.0",
+      "hashPath": "avalonia.avaloniaedit.12.0.0.nupkg.sha512"
+    },
+    "Avalonia.Desktop/12.2.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-ztOvwx0aAfj26Wq40n0FRGfVW3ggegAs2eIddJwEp5j9jSj2BO1P3hVlFv0qMD299GERW9y34um+x9VvHPHfsg==",
+      "path": "avalonia.desktop/12.2.1",
+      "hashPath": "avalonia.desktop.12.2.1.nupkg.sha512"
+    },
+    "Avalonia.Fonts.Inter/12.2.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-hh4P6TUEKa649lk/RPqch4voIh5ierkvgnxY49+bTp5r3s5Ks/JCLu+9Sl9R9a0ohxz4xeViQiX0X7XzYMpYtQ==",
+      "path": "avalonia.fonts.inter/12.2.1",
+      "hashPath": "avalonia.fonts.inter.12.2.1.nupkg.sha512"
+    },
+    "Avalonia.FreeDesktop/12.2.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-mD7NMFjYELJxQpF4cg+guwfwr6DAJIvGZeguIZVo37Lh2DtAv2ySvxI6w9U3OP56NIgzMYou7ltCTA8Y7A8mrw==",
+      "path": "avalonia.freedesktop/12.2.1",
+      "hashPath": "avalonia.freedesktop.12.2.1.nupkg.sha512"
+    },
+    "Avalonia.FreeDesktop.AtSpi/12.2.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-voymEFbTDBY7C+Cob1YsRHMudT9qnRYeEWfOFM8LPjCWUoqXUhjM/cIcMs5pL4OyPhs9OQgCoE8vRfHggrXNUQ==",
+      "path": "avalonia.freedesktop.atspi/12.2.1",
+      "hashPath": "avalonia.freedesktop.atspi.12.2.1.nupkg.sha512"
+    },
+    "Avalonia.HarfBuzz/12.2.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-jcM+jd/Qi2Iz1dpCKbc8nLvN081UUIyORsU5TBxcURroRV2g9EWgUeJ95iPZJ8HHXuZPNuNxnD+hixGQTmFcLw==",
+      "path": "avalonia.harfbuzz/12.2.1",
+      "hashPath": "avalonia.harfbuzz.12.2.1.nupkg.sha512"
+    },
+    "Avalonia.Native/12.2.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-+jL6LbU3OY0LzFpn74FAxGjF4bWn4xnMHHVSzGGUs5tEq5MVBA2Cg3tvlfVFm1gqo21cvK88gnMHgWTKyvcMQw==",
+      "path": "avalonia.native/12.2.1",
+      "hashPath": "avalonia.native.12.2.1.nupkg.sha512"
+    },
+    "Avalonia.Remote.Protocol/12.2.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-WhPe2SUMWr04Pn8DSalcrPbU7dUDEckoTA5tzrylL9rzj0Dn+gpVyD5t5jUqpcwn1f4mRtwlHzx1S1sg9+gTjQ==",
+      "path": "avalonia.remote.protocol/12.2.1",
+      "hashPath": "avalonia.remote.protocol.12.2.1.nupkg.sha512"
+    },
+    "Avalonia.Skia/12.2.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-Nc7Ur/r4ILIT1/r4lRcV6kxDxBuv+sByM1Q1JK7buEZYk6C+9QaBPNjGXMvmX1ENgucfWU67F1ab/AYiE78JaA==",
+      "path": "avalonia.skia/12.2.1",
+      "hashPath": "avalonia.skia.12.2.1.nupkg.sha512"
+    },
+    "Avalonia.Themes.Fluent2/12.2.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-4FnjKQLveyuil82pce0R91dcK7or9cyGgVD7SYED4ymEppFsL6nhxUg+Nhp6UifZEdeTzGpTZ3/BKwI+mF9vcQ==",
+      "path": "avalonia.themes.fluent2/12.2.1",
+      "hashPath": "avalonia.themes.fluent2.12.2.1.nupkg.sha512"
+    },
+    "Avalonia.Win32/12.2.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-71/9Vf1zlgWgY75z4z51MdzuHLa20HzX0Zs9F4dPW4KqZiPaXTidXdg+ElRavl1tBLB+C7M9LK731mlrZIdkPQ==",
+      "path": "avalonia.win32/12.2.1",
+      "hashPath": "avalonia.win32.12.2.1.nupkg.sha512"
+    },
+    "Avalonia.X11/12.2.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-jLHi/mWTwg4HrH9FZoGIyYZJZbwGjBMM2n4yWxxliMApS3P72Rw7N7a+fmgx8mNmydGW+8MffTn1WVtfP7M6KQ==",
+      "path": "avalonia.x11/12.2.1",
+      "hashPath": "avalonia.x11.12.2.1.nupkg.sha512"
+    },
+    "ColorDocument.Avalonia/12.0.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-VJTbhop5m3FgWcbw4OLR2OfQPbdwwsbPYhXaNvSJCWb1Ft4uDWCYW866IKGY070sSwuGxu/s6Zt6jOtG/kYuoA==",
+      "path": "colordocument.avalonia/12.0.2",
+      "hashPath": "colordocument.avalonia.12.0.2.nupkg.sha512"
+    },
+    "ColorTextBlock.Avalonia/12.0.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-mUmQFWakT0/nrPmi54RETLqkuaY3CkErYMtrrf3A93loy5B+uZonun/9sWhJHwCVYRWdouETIo66cua7MLyMUg==",
+      "path": "colortextblock.avalonia/12.0.2",
+      "hashPath": "colortextblock.avalonia.12.0.2.nupkg.sha512"
+    },
+    "CommunityToolkit.Mvvm/8.4.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-WadCzGEc2U+3e20avRLng4qNtt4zoOGWrdUISqJWrHe3/FSnrYjuM5Sb4yQb09LhkBXrrI4Zt3dLKgRMbItsrg==",
+      "path": "communitytoolkit.mvvm/8.4.2",
+      "hashPath": "communitytoolkit.mvvm.8.4.2.nupkg.sha512"
+    },
+    "DiscordRichPresence/1.6.1.70": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-yho1fdhbsedICHdfHe/Tu3IX6a5oj4fiPFL0keZStlsh7T/FrdjcwZZ7C1uC2HUvcXbFh+VEJvcbo1W66QtkUg==",
+      "path": "discordrichpresence/1.6.1.70",
+      "hashPath": "discordrichpresence.1.6.1.70.nupkg.sha512"
+    },
+    "ExCSS/4.3.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-KY0fc/ho0FMUbHxjGdcwtJbtXTxqNnfOihuz9Pkd4uzsOSsAYmU7q6IpFSpW+ORZHH71SkUtcTmVmp2ujVVA1g==",
+      "path": "excss/4.3.2",
+      "hashPath": "excss.4.3.2.nupkg.sha512"
+    },
+    "HarfBuzzSharp/14.4.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-aCTnOq64m3ND/oNnvO5b8rB2/DEZLXdtFkZ6gHloDu/hMQ8jxgNQ5PPsLjrgkbwY/alzswkYeGq58hKlLbeItw==",
+      "path": "harfbuzzsharp/14.4.0",
+      "hashPath": "harfbuzzsharp.14.4.0.nupkg.sha512"
+    },
+    "HarfBuzzSharp.NativeAssets.Linux/14.4.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-KPsUyciEe6F/PKmAZuBo+bbVAkvQGrOtLvlPdQSohyFdlh3KrrUssOCP4RPlM0cCNZ+Iqx0ozHxY0x7vEtJN2g==",
+      "path": "harfbuzzsharp.nativeassets.linux/14.4.0",
+      "hashPath": "harfbuzzsharp.nativeassets.linux.14.4.0.nupkg.sha512"
+    },
+    "HtmlAgilityPack/1.11.42": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-LDc1bEfF14EY2DZzak4xvzWvbpNXK3vi1u0KQbBpLUN4+cx/VrvXhgCAMSJhSU5vz0oMfW9JZIR20vj/PkDHPA==",
+      "path": "htmlagilitypack/1.11.42",
+      "hashPath": "htmlagilitypack.1.11.42.nupkg.sha512"
+    },
+    "Markdown.Avalonia/12.0.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-R0I1BtyAPRwjjYXhg7w2rdsRRNo6bsKnvkvhI6fcNTqZwvOwE8hRberBdmyloS7l/S+Gydt6dzbcvOCLgNUekA==",
+      "path": "markdown.avalonia/12.0.2",
+      "hashPath": "markdown.avalonia.12.0.2.nupkg.sha512"
+    },
+    "Markdown.Avalonia.Html/12.0.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-p+q46vs0LDdrBmaT8iW0AnQ7JqHiP455df8+Hu2mB7WfkpEHUY7fG3PVnFO5nFyyt7pO5hQ1SeKSczs6RI/aSw==",
+      "path": "markdown.avalonia.html/12.0.2",
+      "hashPath": "markdown.avalonia.html.12.0.2.nupkg.sha512"
+    },
+    "Markdown.Avalonia.Svg/12.0.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-gwJuQQTvsrQ/EzI4+4fepfFHmTBiGfhDUXijWUBwJKQcOdnfGhawDIMUEq5YKALkyXj1jbfLGUu1ThZRo9SXsQ==",
+      "path": "markdown.avalonia.svg/12.0.2",
+      "hashPath": "markdown.avalonia.svg.12.0.2.nupkg.sha512"
+    },
+    "Markdown.Avalonia.SyntaxHigh/12.0.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-ybzSHE8YvV6ueCPGTnGDVsrZakZgkh1DDw7C+QrUQCQaB/KJpkqVjJy99fcjwXJuSqmti/2JehWoEkvjKSJHag==",
+      "path": "markdown.avalonia.syntaxhigh/12.0.2",
+      "hashPath": "markdown.avalonia.syntaxhigh.12.0.2.nupkg.sha512"
+    },
+    "Markdown.Avalonia.Tight/12.0.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-QZsXGBu9gbrLZPcILvikdlAPKlOOGrJNQEH3mz6f9FBJsat0JF5ue6LrDkfLsFHkkt0tXknefZvMJ5BjH8MHSQ==",
+      "path": "markdown.avalonia.tight/12.0.2",
+      "hashPath": "markdown.avalonia.tight.12.0.2.nupkg.sha512"
+    },
+    "MicroCom.Runtime/0.11.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-zCwrbHqXE77aR5+fMh+WVDBfnAFSqwsC69pM9iutyuuxGWXAB0KeAhhX7akWsqRcXSbgRNvRsVweXP2zVeVaEg==",
+      "path": "microcom.runtime/0.11.7",
+      "hashPath": "microcom.runtime.0.11.7.nupkg.sha512"
+    },
+    "Newtonsoft.Json/13.0.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-ppPFpBcvxdsfUonNcvITKqLl3bqxWbDCZIzDWHzjpdAHRFfZe0Dw9HmA0+za13IdyrgJwpkDTDA9fHaxOrt20A==",
+      "path": "newtonsoft.json/13.0.1",
+      "hashPath": "newtonsoft.json.13.0.1.nupkg.sha512"
+    },
+    "ShimSkiaSharp/5.2.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-iFO4RCNstCcDXhhiXQkIoKeq40DWBXlpIqZPSHkyd24wgwMk+oe+qbExaGofXdB2gZV9Ca3gbmRpXxxQWs0l1Q==",
+      "path": "shimskiasharp/5.2.5",
+      "hashPath": "shimskiasharp.5.2.5.nupkg.sha512"
+    },
+    "SkiaSharp/4.151.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-FNlVsGZ9to3o9pObVqhIZanHjUGOoPb/Zxk5svCSLMJnKwxPKV7sIJrjs9BpB/jF3j9OdsaMOb4cfwSJbjueSw==",
+      "path": "skiasharp/4.151.1",
+      "hashPath": "skiasharp.4.151.1.nupkg.sha512"
+    },
+    "SkiaSharp.NativeAssets.Linux/4.151.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-4FM5fSV6W3nMOeawrxkgu3sf3uWUfQEizZ+ww6kcByf9XERiSbZftf5dyJxOUFDLcrtj9aslN2Jb7uZsO/lfWw==",
+      "path": "skiasharp.nativeassets.linux/4.151.1",
+      "hashPath": "skiasharp.nativeassets.linux.4.151.1.nupkg.sha512"
+    },
+    "Svg.Animation/5.2.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-tIcTpRk9syRdhMrD8+W+qemEDFH54+W5wN2EBWA5w0h67cvYHSnU4C4AIMH3SvDn00rvFsLN4uzyXAgaGsZLCg==",
+      "path": "svg.animation/5.2.5",
+      "hashPath": "svg.animation.5.2.5.nupkg.sha512"
+    },
+    "Svg.Controls.Avalonia/12.0.0.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-VzeANFBwPxQvd7iIZ5OUxCudxylOtKRsRTbHAWYts8y03BUyEBlKYF/CiZ0xZJbARsn2gKyOSXQaevWRkIkyvA==",
+      "path": "svg.controls.avalonia/12.0.0.1",
+      "hashPath": "svg.controls.avalonia.12.0.0.1.nupkg.sha512"
+    },
+    "Svg.Controls.Skia.Avalonia/12.2.0.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-PcccG1rA3AWc++vY1oHQdtbitBoLvlR+MQJNehoacDvGpyTWYTvgOj8xENFdn7aH33ju1L7AHjDOdV470ko9LQ==",
+      "path": "svg.controls.skia.avalonia/12.2.0.1",
+      "hashPath": "svg.controls.skia.avalonia.12.2.0.1.nupkg.sha512"
+    },
+    "Svg.Custom/5.2.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-H+j1q8tjq5xPuRr+Mv28f21M+KCKEXvhiCAw1pxljXBtJ0qk9dV+c0dATAWAe1ZBdDKNTmcJoIcaNwH2SSVt3w==",
+      "path": "svg.custom/5.2.5",
+      "hashPath": "svg.custom.5.2.5.nupkg.sha512"
+    },
+    "Svg.Model/5.2.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-joLSAtp5/iPwDBSJa85sorOBWl/iED95y1Y965tHpx/9MzGa9VU3e0doewsri5n9hILtTvlaljifOjmKSRLRIw==",
+      "path": "svg.model/5.2.5",
+      "hashPath": "svg.model.5.2.5.nupkg.sha512"
+    },
+    "Svg.SceneGraph/5.2.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-4PdooCOlE9wXO1FT47Uf7XySSOY/3uLWaJkm+jPtFVbww66x1b5rb4bOQ40eIUgWwMnCziQtZiILCrue8LfJaQ==",
+      "path": "svg.scenegraph/5.2.5",
+      "hashPath": "svg.scenegraph.5.2.5.nupkg.sha512"
+    },
+    "Svg.Skia/5.2.5": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-mbe04sNFrtQ4OtKnTzen0F7Kk/2+8H+jJNs7MQirUlrgZERt9UEbceHlPkfvDwQJitripQGO8mC8KQmemFOvzg==",
+      "path": "svg.skia/5.2.5",
+      "hashPath": "svg.skia.5.2.5.nupkg.sha512"
+    },
+    "System.Security.Cryptography.ProtectedData/11.0.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-+gV7Rrx2fQXRfCxeXqMTOaaWOpvRy6E/6iy2tnNiY3bjoptXHEZMP+PP/+xVdBi8uERH31u4nJk0lhKOh75yyA==",
+      "path": "system.security.cryptography.protecteddata/11.0.1",
+      "hashPath": "system.security.cryptography.protecteddata.11.0.1.nupkg.sha512"
+    },
+    "Tmds.DBus.Protocol/0.94.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-11YMr7FnAbL83bQmVxlhbIKHvSLxjO81D12Ej0QMSGXMDTxNA9MTOa4MQxx43nv5el/efuPHwzyrj6a5ha2gug==",
+      "path": "tmds.dbus.protocol/0.94.1",
+      "hashPath": "tmds.dbus.protocol.0.94.1.nupkg.sha512"
+    },
+    "BRMM_Core/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  },
+  "runtimes": {
+    "android-x64": [
+      "android",
+      "linux-bionic-x64",
+      "linux-bionic",
+      "linux-x64",
+      "linux",
+      "unix-x64",
+      "unix",
+      "any",
+      "base"
+    ],
+    "linux-bionic-x64": [
+      "linux-bionic",
+      "linux-x64",
+      "linux",
+      "unix-x64",
+      "unix",
+      "any",
+      "base"
+    ],
+    "linux-musl-x64": [
+      "linux-musl",
+      "linux-x64",
+      "linux",
+      "unix-x64",
+      "unix",
+      "any",
+      "base"
+    ],
+    "linux-x64": [
+      "linux",
+      "unix-x64",
+      "unix",
+      "any",
+      "base"
+    ]
+  }
+}

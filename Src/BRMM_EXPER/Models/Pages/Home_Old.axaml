@@ -1,0 +1,96 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:brmm_exper="using:BRMM_EXPER"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:core="clr-namespace:BRMM_Core;assembly=BRMM_Core"
+             xmlns:models="using:BRMM_EXPER.Models"
+             mc:Ignorable="d" d:DesignWidth="1300" d:DesignHeight="700"
+             x:Class="BRMM_EXPER.Models.Pages.Home_Old">
+    <brmm_exper:Page Grid.Row="2">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <TextBlock Text="Start with BR" FontSize="25" FontWeight="Bold" Foreground="#F4F4F5" Margin="10,10,0,0" />
+
+                <Panel Height="400">
+                    <ScrollViewer x:Name="MyModpacksScrollViewer"
+                                  VerticalScrollBarVisibility="Disabled"
+                                  HorizontalScrollBarVisibility="Auto">
+                        <StackPanel Orientation="Horizontal" Spacing="10" x:Name="MyModpacksViewer" />
+                    </ScrollViewer>
+
+                    <Border x:Name="EmptyModpacksPanel"
+                            IsVisible="False"
+                            CornerRadius="14"
+                            Padding="28,24"
+                            Margin="10"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch">
+                        <StackPanel Spacing="10"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center">
+                            <TextBlock Text="No modpacks yet"
+                                       FontSize="22"
+                                       FontWeight="Bold"
+                                       Foreground="#F4F4F5"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock Text="You should create a new modpack to start playing with mods. Use the + button in the sidebar or create one below."
+                                       FontSize="14.5"
+                                       Foreground="#9CA3AF"
+                                       TextWrapping="Wrap"
+                                       TextAlignment="Center"
+                                       MaxWidth="460"
+                                       HorizontalAlignment="Center" />
+                            <Button x:Name="CreateModpackButton"
+                                    Content="Create New Modpack"
+                                    Background="#F5961A"
+                                    Foreground="#FFFFFF"
+                                    FontSize="14"
+                                    FontWeight="Bold"
+                                    CornerRadius="10"
+                                    Padding="18,9"
+                                    BorderThickness="0"
+                                    Cursor="Hand"
+                                    HorizontalAlignment="Center"
+                                    Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                </Panel>
+
+                <!-- Popular Mods List (virtualized) -->
+                <TextBlock Text="Popular mods" FontSize="25" FontWeight="Bold" Foreground="#F4F4F5" Margin="10,10,0,0" />
+                <ScrollViewer VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Auto" Height="400">
+                    <ItemsControl x:Name="PopularModsViewer">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="core:ModCard_v">
+                                <models:ModCard Width="640" Margin="0,0,10,0" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- Popular Modpack List (virtualized) -->
+                <TextBlock Text="Popular Modpacks" FontSize="25" FontWeight="Bold" Foreground="#F4F4F5" Margin="10,10,0,0" />
+                <ScrollViewer VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Auto" Height="400">
+                    <ItemsControl x:Name="PopularModpacksViewer">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="core:ModCard_v">
+                                <models:ModCard Width="640" Margin="0,0,10,0" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </StackPanel>
+        </ScrollViewer>
+    </brmm_exper:Page>
+</UserControl>

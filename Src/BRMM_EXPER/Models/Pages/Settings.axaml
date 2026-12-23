@@ -1,0 +1,261 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1300" d:DesignHeight="700"
+             x:Class="BRMM_EXPER.Models.Pages.Settings"
+             xmlns:brmm_exper="using:BRMM_EXPER"
+             >
+    <brmm_exper:Page Grid.Row="2">
+        <ScrollViewer>
+                    <StackPanel Spacing="10">
+            <Border HorizontalAlignment="Stretch"
+                    Padding="15"
+                    Background="#101013"
+                    CornerRadius="12">
+    
+                <StackPanel>
+                    <TextBlock Text="General Settings"
+                               FontSize="45"
+                               FontWeight="Bold"
+                               Foreground="white"
+                               Margin="0,0,0,10"/>
+    
+                    <Border Height="2" Background="#26262E" />
+    
+                    <Grid Margin="0,15,0,5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="Manage account" FontSize="30" FontWeight="Bold" Foreground="#F4F4F5"/>
+                            <TextBlock x:Name="AccountStatusText"
+                                       Text="Sign in to your Brmm account."
+                                       FontSize="18"
+                                       Foreground="#CCC"
+                                       Margin="0,5,0,0"/>
+                        </StackPanel>
+                        <Button x:Name="ManageAccountButton"
+                                Grid.Column="1"
+                                Content="Sign in"
+                                Width="150"
+                                Height="32"
+                                Background="#1c1c20"
+                                Foreground="#CCC"
+                                FontSize="16"
+                                FontWeight="Bold"
+                                BorderThickness="0"
+                                Cursor="Hand"
+                                VerticalAlignment="Center"
+                                HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Bottom"
+                                CornerRadius="20"/>
+                    </Grid>
+                    <Grid Margin="0,15,0,5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="Experimental BRMM" FontSize="30" FontWeight="Bold" Foreground="#F4F4F5"/>
+                            <TextBlock Text="Uses experimental branch of brmm. Includes new untested features. and bugs" FontSize="18" Foreground="#CCC" Margin="0,5,0,0"/>
+                        </StackPanel>
+                            <CheckBox Grid.Column="2"
+                                      Classes="HardwareSwitch"
+                                      IsChecked="True"
+                                      VerticalAlignment="Center"
+                                      HorizontalAlignment="Right" x:Name="ExperimentalBRMM" />
+                    </Grid>
+
+
+                    <Grid Margin="0,15,0,5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="Developer Settings" FontSize="30" FontWeight="Bold" Foreground="#F4F4F5"/>
+                            <TextBlock Text="Enables Developer Settings in BRMM to help debug errors." FontSize="18" Foreground="#CCC" Margin="0,5,0,0"/>
+                        </StackPanel>
+
+                        <CheckBox Grid.Column="2"
+                                      Classes="HardwareSwitch"
+                                      IsChecked="True"
+                                      VerticalAlignment="Center"
+                                      HorizontalAlignment="Right" x:Name="DeveloperSettings" />
+                    </Grid>
+
+                    <Grid Margin="0,15,0,5">
+    <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="Auto"/>
+    </Grid.ColumnDefinitions>
+    <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" VerticalAlignment="Center">
+        <TextBlock Text="Game Path" FontSize="30" FontWeight="Bold" Foreground="#F4F4F5"/>
+        <TextBlock Text="Path to your Brick Rigs game directory." FontSize="18" Foreground="#CCC" Margin="0,5,0,0"/>
+    </StackPanel>
+
+    <TextBox x:Name="GamePathTextBox"
+             Grid.Row="1"
+             Grid.Column="0"
+             Height="34"
+             Margin="0,10,10,0"
+             Background="#1c1c20"
+             Foreground="White"
+             BorderThickness="0"
+             CornerRadius="10"
+             VerticalContentAlignment="Center"
+             Watermark="Select or enter your game directory..."/>
+
+    <Button x:Name="BrowseGamePathButton"
+            Grid.Row="1"
+            Grid.Column="1"
+            Content="Browse"
+            Width="150"
+            Height="34"
+            Margin="0,10,0,0"
+            Background="#1c1c20"
+            Foreground="#CCC"
+            FontSize="16"
+            FontWeight="Bold"
+            BorderThickness="0"
+            Cursor="Hand"
+            VerticalAlignment="Center"
+            HorizontalContentAlignment="Center"
+            VerticalContentAlignment="Center"
+            CornerRadius="10"/>
+</Grid>
+                </StackPanel>
+            </Border>
+            <Border HorizontalAlignment="Stretch" Padding="15" Background="#101013" CornerRadius="12">
+                <StackPanel>
+                    <TextBlock Text="Style" FontSize="45" FontWeight="Bold" Foreground="white" Margin="0,0,0,10"/>
+                    <Border Height="2" Background="#26262E" Margin="0,0,0,15"/>
+                    <Grid Margin="0,15,0,5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="Color theme" FontSize="30" FontWeight="Bold" Foreground="#F4F4F5"/>
+                            <TextBlock Text="Change the global launcher color theme." FontSize="18" Foreground="#CCC" Margin="0,5,0,0"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Soon" Width="150" Height="32" Background="#1c1c20" Foreground="#CCC" FontSize="16" FontWeight="Bold" BorderThickness="0" Cursor="Hand" VerticalAlignment="Bottom" HorizontalContentAlignment="Center" VerticalContentAlignment="Bottom" CornerRadius="20"/>
+                    </Grid>
+                    <Grid Margin="0,15,0,5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="Home Screen" FontSize="30" FontWeight="Bold" Foreground="#F4F4F5"/>
+                            <TextBlock Text="Changes home screen layout and appearance." FontSize="18" Foreground="#CCC" Margin="0,5,0,0"/>
+                        </StackPanel>
+                            <ComboBox x:Name="HomeScreenStyleComboBox" Width="200" Height="30" Grid.Column="1" VerticalAlignment="Bottom"
+                                      HorizontalAlignment="Stretch"
+                                      SelectedIndex="0"
+                                      Background="#1c1c20"
+                                      Foreground="White"
+                                      CornerRadius="10">
+                                <ComboBoxItem Content="Default" />
+                                <ComboBoxItem Content="Compact" />
+                                <ComboBoxItem Content="Minimalistic" />
+                            </ComboBox>
+                    </Grid>
+                </StackPanel>
+            </Border>
+            <Border HorizontalAlignment="Stretch" Padding="15" Background="#101013" CornerRadius="12">
+                <StackPanel>
+                    <TextBlock Text="Privacy" FontSize="45" FontWeight="Bold" Foreground="white" Margin="0,0,0,10"/>
+                    <Border Height="2" Background="#26262E" Margin="0,0,0,15"/>
+                    <Grid Margin="0,15,0,5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                    
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="Discord RPC" FontSize="30" FontWeight="Bold" Foreground="#F4F4F5"/>
+                            <TextBlock Text="Manages the Discord Rich Presence integration. Disabling this will cause 'BRMM' to no longer show up as a game or app on your Discord profile." FontSize="18" Foreground="#CCC" Margin="0,5,30,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <CheckBox Grid.Column="2"
+                                      Classes="HardwareSwitch"
+                                      IsChecked="True"
+                                      VerticalAlignment="Center"
+                                      HorizontalAlignment="Right" x:Name="DiscordRPCButton" />
+                    </Grid>
+                    
+                    <Grid Margin="0,15,0,5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                    
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="Telemetry" FontSize="30" FontWeight="Bold" Foreground="#F4F4F5"/>
+                            <TextBlock Text="BRMM collects anonymized analytics and usage data to improve our user experience and customize your experience. By disabling this option, you opt out and your data will no longer be collected." FontSize="18" Foreground="#CCC" Margin="0,5,30,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <CheckBox Grid.Column="2"
+                                      Classes="HardwareSwitch"
+                                      IsChecked="True"
+                                      VerticalAlignment="Center"
+                                      HorizontalAlignment="Right" x:Name="TelemetryButton" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+            <Border HorizontalAlignment="Stretch" Padding="15" Background="#101013" CornerRadius="12">
+                <StackPanel>
+                    <TextBlock Text="About" FontSize="45" FontWeight="Bold" Foreground="white" Margin="0,0,0,10"/>
+                    <Border Height="2" Background="#26262E" Margin="0,0,0,15"/>
+                    <Grid Margin="0,15,0,5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="App Version" FontSize="30" FontWeight="Bold" Foreground="#F4F4F5"/>
+                            <TextBlock Text="v0.4.6-exp-alpha ●︎ by Brick Rigs Modded team" FontSize="18" Foreground="#CCC" Margin="0,5,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                    <Grid Margin="0,15,0,5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="Ui Version" FontSize="30" FontWeight="Bold" Foreground="#F4F4F5"/>
+                            <TextBlock Text="1.0R.8F ●︎ by Brick Rigs Modded team" FontSize="18" Foreground="#CCC" Margin="0,5,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                                        <Grid Margin="0,15,0,5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="BRMM Core Version" FontSize="30" FontWeight="Bold" Foreground="#F4F4F5"/>
+                            <TextBlock Text="0.1.0R.1F ●︎ by Brick Rigs Modded team" FontSize="18" Foreground="#CCC" Margin="0,5,0,0" x:Name="BRMMCoreVersion"/>
+                        </StackPanel>
+                    </Grid>
+                    <Grid Margin="0,15,0,5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="License" FontSize="30" FontWeight="Bold" Foreground="#F4F4F5"/>
+                            <TextBlock Text="Apache-2.0 license" FontSize="18" Foreground="#CCC" Margin="0,5,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+        </ScrollViewer>
+    </brmm_exper:Page>
+</UserControl>

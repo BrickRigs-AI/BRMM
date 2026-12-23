@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=BRMM
+Comment=Brick Rigs Mod Manager
+Exec=/usr/local/bin/BRMM_EXPER %u
+Terminal=false
+Categories=Game;Utility;
+MimeType=x-scheme-handler/brmm;

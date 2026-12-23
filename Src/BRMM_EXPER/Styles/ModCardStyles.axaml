@@ -1,0 +1,107 @@
+﻿
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:BRMM_EXPER.Models">
+
+    <Design.PreviewWith>
+        <Border Background="#090909" Padding="16.8">
+            <views:ModCard />
+        </Border>
+    </Design.PreviewWith>
+
+    <Style Selector="Border.ModCardRoot">
+        <Setter Property="Background" Value="#141414" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="13.3" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="MinHeight" Value="339.5" />
+    </Style>
+
+    <Style Selector="Border.CardBanner">
+        <Setter Property="Height" Value="141.4" />
+        <Setter Property="Background" Value="#2D3A3A" />
+    </Style>
+
+    <Style Selector="Border.ModIconBox">
+        <Setter Property="Width" Value="100.8" />
+        <Setter Property="Height" Value="100.8" />
+        <Setter Property="Margin" Value="0,-50.4,8.4,0" />
+        <Setter Property="CornerRadius" Value="13.3" />
+        <Setter Property="Background" Value="#F5961A" />
+        <Setter Property="BorderBrush" Value="#141414" />
+        <Setter Property="BorderThickness" Value="4.2" />
+    </Style>
+
+    <Style Selector="TextBlock.CardTitle">
+        <Setter Property="FontSize" Value="19.6" />
+        <Setter Property="FontWeight" Value="Heavy" />
+        <Setter Property="Foreground" Value="#F4F4F5" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+
+    <Style Selector="TextBlock.AuthorLink">
+        <Setter Property="FontSize" Value="12.6" />
+        <Setter Property="Foreground" Value="#D4D4D8" />
+        <Setter Property="TextDecorations" Value="Underline" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+
+    <Style Selector="TextBlock.AuthorLink:pointerover">
+        <Setter Property="Foreground" Value="#F5961A" />
+    </Style>
+
+    <Style Selector="TextBlock.CardDescription">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="#E4E4E7" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="LineHeight" Value="19.6" />
+        <Setter Property="MinHeight" Value="63" />
+    </Style>
+
+    <Style Selector="Border.TagBadge">
+        <Setter Property="Background" Value="#242424" />
+        <Setter Property="CornerRadius" Value="6.3" />
+        <Setter Property="Padding" Value="9.8,4.2" />
+    </Style>
+
+    <Style Selector="Border.TagBadge > TextBlock">
+        <Setter Property="FontSize" Value="11.9" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="#D4D4D8" />
+    </Style>
+
+    <Style Selector="Button.PlayBtn, Button.InstallBtn">
+        <Setter Property="Background" Value="#ff961b" />
+        <Setter Property="Foreground" Value="#FFFFFF" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="CornerRadius" Value="13.3" />
+        <Setter Property="Height" Value="37.8" />
+        <Setter Property="MinWidth" Value="105" />
+        <Setter Property="Padding" Value="16.8,0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+
+    <Style Selector="Button.PlayBtn:pointerover /template/ ContentPresenter, Button.InstallBtn:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="#E0840F" />
+    </Style>
+
+    <Style Selector="Button.DetailsBtn">
+        <Setter Property="Background" Value="#1c1c20" />
+        <Setter Property="Foreground" Value="#E4E4E7" />
+        <Setter Property="FontSize" Value="16.8" />
+        <Setter Property="CornerRadius" Value="13.3" />
+        <Setter Property="Width" Value="37.8" />
+        <Setter Property="Height" Value="37.8" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+
+    <Style Selector="Button.DetailsBtn:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="#323232" />
+    </Style>
+
+</Styles>

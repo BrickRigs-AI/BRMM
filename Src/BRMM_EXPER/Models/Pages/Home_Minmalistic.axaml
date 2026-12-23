@@ -1,0 +1,352 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:brmm_exper="using:BRMM_EXPER"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1300" d:DesignHeight="760"
+             x:Class="BRMM_EXPER.Models.Pages.Home_Minmalistic"
+             xmlns:models="using:BRMM_EXPER.Models">
+
+    <UserControl.Styles>
+        <Style Selector="Button.HomeTileBtn">
+            <Setter Property="Background" Value="#1c1c20"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.HomeTileBtn:pointerover">
+            <Setter Property="Opacity" Value="0.93"/>
+        </Style>
+
+        <Style Selector="Button.HomeActionBtn">
+            <Setter Property="Background" Value="#25252B"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="9"/>
+            <Setter Property="Padding" Value="14,7"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#F4F4F5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.HomeActionBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#32323B"/>
+        </Style>
+
+        <Style Selector="Button.NewsNavBtn">
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Background" Value="#CC18181D"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="9"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#F4F4F5"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.NewsNavBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#EE2A2A33"/>
+        </Style>
+
+        <Style Selector="Button.HomePrimaryBtn">
+            <Setter Property="Background" Value="#F5961A"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="9"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.HomePrimaryBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#E0840F"/>
+        </Style>
+
+        <Style Selector="Border.ModpackRowCard">
+            <Setter Property="Background" Value="#141418"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="11"/>
+            <Setter Property="Padding" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Border.ModpackRowCard:pointerover">
+            <Setter Property="Background" Value="#23232B"/>
+        </Style>
+    </UserControl.Styles>
+
+    <brmm_exper:Page Grid.Row="2">
+        <Grid ColumnDefinitions="*,360"
+              ColumnSpacing="12">
+
+            <!-- Left Column: Top two rows scale with window height; My Projects matches ModCard height -->
+            <Grid Grid.Column="0"
+                  RowDefinitions="*,*,Auto"
+                  RowSpacing="10">
+
+                <!-- Row 0: BRMM Discord + Discovery (scales vertically & horizontally) -->
+                <Grid Grid.Row="0"
+                      ColumnDefinitions="1.3*,*"
+                      ColumnSpacing="10"
+                      MinHeight="150">
+                    <Button Grid.Column="0"
+                            x:Name="DiscordTileButton"
+                            Classes="HomeTileBtn">
+                        <Border CornerRadius="12"
+                                ClipToBounds="True"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Stretch">
+                            <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                                <Image Source="avares://BRMM/Assets/11.png"
+                                       Stretch="UniformToFill"
+                                       HorizontalAlignment="Stretch"
+                                       VerticalAlignment="Stretch"/>
+                                <Border>
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                            <GradientStop Color="#99000000" Offset="0"/>
+                                            <GradientStop Color="#44000000" Offset="0.5"/>
+                                            <GradientStop Color="#BB000000" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                </Border>
+                                <Grid Margin="16">
+                                    <TextBlock Text="BRMM Discord"
+                                               FontSize="34"
+                                               FontWeight="Bold"
+                                               Foreground="#F4F4F5"
+                                               VerticalAlignment="Top"
+                                               HorizontalAlignment="Left"/>
+                                    <TextBlock Text="Join"
+                                               FontSize="16"
+                                               FontWeight="Bold"
+                                               Foreground="#E4E4E7"
+                                               VerticalAlignment="Bottom"
+                                               HorizontalAlignment="Right"/>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </Button>
+
+                    <Button Grid.Column="1"
+                            x:Name="DiscoveryTileButton"
+                            Classes="HomeTileBtn">
+                        <Border CornerRadius="12"
+                                ClipToBounds="True"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Stretch">
+                            <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                                <Image Source="avares://BRMM/Assets/Discovery.webp"
+                                       Stretch="UniformToFill"
+                                       HorizontalAlignment="Stretch"
+                                       VerticalAlignment="Stretch"/>
+                                <Border>
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                            <GradientStop Color="#99000000" Offset="0"/>
+                                            <GradientStop Color="#44000000" Offset="0.5"/>
+                                            <GradientStop Color="#BB000000" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                </Border>
+                                <Grid Margin="16">
+                                    <TextBlock Text="Discovery"
+                                               FontSize="34"
+                                               FontWeight="Bold"
+                                               Foreground="#F4F4F5"
+                                               VerticalAlignment="Top"
+                                               HorizontalAlignment="Left"/>
+                                    <TextBlock Text="Check out"
+                                               FontSize="16"
+                                               FontWeight="Bold"
+                                               Foreground="#E4E4E7"
+                                               VerticalAlignment="Bottom"
+                                               HorizontalAlignment="Right"/>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </Button>
+                </Grid>
+
+                <!-- Row 1: Brick Rigs News (scales vertically & horizontally) -->
+                <Border Grid.Row="1"
+                        MinHeight="150"
+                        Background="#1c1c20"
+                        CornerRadius="12"
+                        ClipToBounds="True">
+                    <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                        <Button x:Name="NewsTileButton"
+                                Classes="HomeTileBtn">
+                            <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                                <Image x:Name="NewsBackgroundImage"
+                                       Source="avares://BRMM/Assets/Fluppisoft.jpg"
+                                       Stretch="UniformToFill"
+                                       HorizontalAlignment="Stretch"
+                                       VerticalAlignment="Stretch"/>
+                                <Border>
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                            <GradientStop Color="#A8000000" Offset="0"/>
+                                            <GradientStop Color="#66000000" Offset="0.45"/>
+                                            <GradientStop Color="#D8000000" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                </Border>
+
+                                <Grid RowDefinitions="Auto,*,Auto" Margin="16">
+                                    <TextBlock x:Name="NewsTitleText"
+                                               Grid.Row="0"
+                                               Text="Loading Brick Rigs News..."
+                                               FontSize="30"
+                                               FontWeight="Bold"
+                                               Foreground="#F4F4F5"
+                                               TextTrimming="CharacterEllipsis"/>
+
+                                    <TextBlock x:Name="NewsSummaryText"
+                                               Grid.Row="1"
+                                               Text=""
+                                               FontSize="14"
+                                               Foreground="#D4D4D8"
+                                               TextWrapping="Wrap"
+                                               MaxLines="3"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,8,80,0"
+                                               VerticalAlignment="Top"/>
+
+                                    <TextBlock x:Name="NewsDateText"
+                                               Grid.Row="2"
+                                               Text=""
+                                               FontSize="15"
+                                               FontWeight="Bold"
+                                               Foreground="#CCC"
+                                               HorizontalAlignment="Right"
+                                               VerticalAlignment="Bottom"/>
+                                </Grid>
+                            </Grid>
+                        </Button>
+
+                        <!-- Scaled Prev / Next news buttons -->
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="8"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Bottom"
+                                    Margin="16,0,0,14">
+                            <Button x:Name="PrevNewsButton"
+                                    Classes="NewsNavBtn"
+                                    Content="‹"
+                                    ToolTip.Tip="Previous news"/>
+                            <Button x:Name="NextNewsButton"
+                                    Classes="NewsNavBtn"
+                                    Content="›"
+                                    ToolTip.Tip="Next news"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Row 2: My Projects (height matches ModCard naturally) -->
+                <Border Grid.Row="2"
+                        Background="Black"
+                        CornerRadius="12"
+                        Padding="14"
+                        VerticalAlignment="Bottom">
+                    <Grid RowDefinitions="Auto,Auto" RowSpacing="10">
+                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0"
+                                       Text="My Projects"
+                                       FontSize="24"
+                                       FontWeight="Bold"
+                                       Foreground="#F4F4F5"
+                                       VerticalAlignment="Center"/>
+
+                            <Button Grid.Column="1"
+                                    x:Name="CreateProjectButton"
+                                    Classes="HomeActionBtn"
+                                    Content="Create New Project"/>
+                        </Grid>
+
+                        <Panel Grid.Row="1">
+                            <ScrollViewer x:Name="ProjectsScrollViewer"
+                                          IsVisible="False"
+                                          HorizontalScrollBarVisibility="Auto"
+                                          VerticalScrollBarVisibility="Disabled">
+                                <StackPanel x:Name="ProjectsItemsPanel"
+                                            Orientation="Horizontal"
+                                            Spacing="10"/>
+                            </ScrollViewer>
+
+                            <StackPanel x:Name="NotLoggedInProjectsPanel"
+                                        IsVisible="True"
+                                        Spacing="10"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Margin="0,28">
+                                <TextBlock Text="Sign in to your BRMM account to see your uploaded projects."
+                                           FontSize="14.5"
+                                           Foreground="#D4D4D8"
+                                           HorizontalAlignment="Center"
+                                           TextAlignment="Center"
+                                           TextWrapping="Wrap"/>
+                                <Button x:Name="SignInProjectsButton"
+                                        Classes="HomePrimaryBtn"
+                                        Content="Sign in"
+                                        HorizontalAlignment="Center"/>
+                            </StackPanel>
+
+                            <StackPanel x:Name="EmptyProjectsPanel"
+                                        IsVisible="False"
+                                        Spacing="6"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Margin="0,28">
+                                <TextBlock Text="You haven't uploaded any mods to BRMM yet."
+                                           FontSize="14.5"
+                                           Foreground="#9CA3AF"
+                                           HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Panel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Right Column: My Modpacks (sorted by recently played) -->
+            <Border Grid.Column="1"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                    Background="#1c1c20"
+                    CornerRadius="12"
+                    Padding="14">
+                <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                    <TextBlock Grid.Row="0"
+                               Text="My Modpacks"
+                               FontSize="24"
+                               FontWeight="Bold"
+                               Foreground="#F4F4F5"/>
+
+                    <Panel Grid.Row="1">
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                                      VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="ModpacksListPanel" Spacing="8"/>
+                        </ScrollViewer>
+
+                        <TextBlock x:Name="EmptyModpacksText"
+                                   IsVisible="False"
+                                   Text="No modpacks yet. Create or import one from the sidebar!"
+                                   FontSize="13.5"
+                                   Foreground="#9CA3AF"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                    </Panel>
+                </Grid>
+            </Border>
+
+        </Grid>
+    </brmm_exper:Page>
+</UserControl>

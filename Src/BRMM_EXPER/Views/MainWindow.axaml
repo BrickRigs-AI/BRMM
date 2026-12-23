@@ -1,0 +1,271 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:brmm_core="using:BRMM_Core"
+        xmlns:brmm_exper="using:BRMM_EXPER"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:BRMM_EXPER.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1550" d:DesignHeight="850"
+        xmlns:models="using:BRMM_EXPER.Models"
+        xmlns:pages="using:BRMM_EXPER.Models.Pages"
+        xmlns:subpage="using:BRMM_EXPER.Models.SubPage"
+        x:Class="BRMM_EXPER.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/brmm.ico"
+        CanResize="True"
+        Title="BRMM"
+        WindowDecorations="None"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
+        MinWidth="900"
+        MinHeight="900"
+        >
+
+    <Design.DataContext>
+        <vm:MainViewModel />
+    </Design.DataContext>
+
+    <Border Background="Black"
+            CornerRadius="13"
+            ClipToBounds="True">
+
+        <Panel>
+            <Grid Margin="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="95"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Background="#101013" CornerRadius="13,0,13,13" Padding="10">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0"
+                                    Orientation="Vertical"
+                                    HorizontalAlignment="Center"
+                                    Spacing="5">
+
+                            <Button Classes="SidebarButton" x:Name="Settings_button" ToolTip.Tip="Settings">
+                                <Image Source="/Assets/brmm_mirror.png"
+                                       VerticalAlignment="Stretch"
+                                       HorizontalAlignment="Stretch" />
+                            </Button>
+
+                            <Button Classes="SidebarButton" x:Name="Home_button" ToolTip.Tip="Home">
+                                <PathIcon Width="36"
+                                          Height="36"
+                                          Foreground="#FFFFFF"
+                                          VerticalAlignment="Center"
+                                          Data="M4,19V11.63L3,12.4q-0.35,0.25-0.75,0.2T1.6,12.2T1.4,11.45T1.78,10.8L4,9.1V7Q4,6.57 4.29,6.29T5,6T5.71,6.29T6,7V7.57l4.78-3.65Q11.33,3.5 12,3.5t1.23,0.42l9,6.88q0.32,0.25 0.38,0.65T22.4,12.2q-0.25,0.32-0.65,0.38t-0.72-0.2L20,11.63V19q0,0.82-0.59,1.41T18,21H6q-0.82,0-1.41-0.59T4,19Zm2,0h5V16q0-0.43 0.29-0.71T12,15t0.71,0.29T13,16v3h5V10.1L12,5.52L6,10.1V19Zm0,0h5h2h5H12H6ZM5.3,5Q4.73,5 4.41,4.52T4.38,3.55Q4.8,2.82 5.49,2.41T7,2Q7.28,2 7.53,1.86T7.9,1.47Q8.03,1.25 8.24,1.13T8.73,1Q9.3,1 9.6,1.47T9.63,2.45Q9.2,3.17 8.51,3.59T7,4Q6.73,4 6.48,4.13T6.1,4.52Q5.98,4.75 5.78,4.88T5.3,5Z" />
+                            </Button>
+
+                            <Button Classes="SidebarButton" ToolTip.Tip="Discovery" x:Name="DiscoveryButton">
+                                <PathIcon Width="30"
+                                          Height="36"
+                                          Foreground="#FFFFFF"
+                                          VerticalAlignment="Center"
+                                          Data="M12,22q-2.07,0-3.9-0.79q-1.82-0.79-3.17-2.14Q3.58,17.73 2.79,15.9T2,12Q2,9.92 2.79,8.1Q3.58,6.27 4.93,4.93Q6.28,3.57 8.1,2.79Q9.93,2 12,2t3.9,0.79t3.17,2.14q1.35,1.35 2.14,3.17Q22,9.92 22,12t-0.79,3.9t-2.14,3.17q-1.35,1.35-3.17,2.14T12,22Zm0-2q3.35,0 5.68-2.32T20,12q0-0.18-0.01-0.36t-0.01-0.31q-0.13,0.72-0.68,1.2T18,13H16q-0.82,0-1.41-0.59T14,11V10H10V8q0-0.82 0.59-1.41T12,6h1q0-0.57 0.31-1.01t0.76-0.71q-0.5-0.13-1.01-0.2T12,4Q8.65,4 6.33,6.32T4,12H9q1.65,0 2.83,1.17T13,16v1H10v2.75q0.5,0.13 0.99,0.19T12,20Z" />
+                            </Button>
+
+                            <Button Classes="SidebarButton" x:Name="ModpacksButton" ToolTip.Tip="My Modpacks">
+                                <PathIcon Width="26"
+                                          Height="36"
+                                          Foreground="#FFFFFF"
+                                          VerticalAlignment="Center"
+                                          Data="M3.29,22.71Q3,22.43 3,22V2Q3,1.57 3.29,1.29T4,1T4.71,1.29T5,2V3H19V2q0-0.43 0.29-0.71T20,1q0.43,0 0.71,0.29T21,2V22q0,0.43-0.29,0.71T20,23t-0.71-0.29Q19,22.43 19,22V21H5v1q0,0.43-0.29,0.71T4,23T3.29,22.71ZM5,11H7V8Q7,7.57 7.29,7.29T8,7h4q0.43,0 0.71,0.29T13,8v3h6V5H5v6Zm0,8h6V16q0-0.43 0.29-0.71T12,15h4q0.43,0 0.71,0.29T17,16v3h2V13H5v6Zm4-8h2V9H9v2Zm4,8h2V17H13v2ZM9,11h2H9Zm4,8h2H13Z" />
+                            </Button>
+
+                            <Button Classes="SidebarButton" x:Name="DeveloperSettingsButton" ToolTip.Tip="Developer Settings">
+                                <PathIcon Width="26"
+                                          Height="36"
+                                          Foreground="#FFFFFF"
+                                          VerticalAlignment="Center"
+                                          Data="M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm0-80h640v-400H160v400Zm140-40-56-56 103-104-104-104 57-56 160 160-160 160Zm180 0v-80h240v80H480Z" />
+                            </Button>
+
+                        </StackPanel>
+
+                        <Button Grid.Row="1"
+                                Classes="SidebarButton"
+                                VerticalAlignment="Bottom" x:Name="CreateModpackButton" >
+                            <PathIcon Width="26"
+                                      Height="36"
+                                      Foreground="#FFFFFF"
+                                      Data="M11,13H6q-0.42,0-0.71-0.29Q5,12.43 5,12t0.29-0.71T6,11h5V6q0-0.43 0.29-0.71T12,5t0.71,0.29T13,6v5h5q0.43,0 0.71,0.29T19,12t-0.29,0.71T18,13H13v5q0,0.43-0.29,0.71T12,19t-0.71-0.29Q11,18.43 11,18V13Z" />
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Column="1" RowDefinitions="65,*">
+                    <Border Grid.Row="0" Background="#101013" CornerRadius="0,13,13,0" Padding="0,0,5,0" PointerPressed="TitleBar_PointerPressed">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right" Spacing="5">
+
+                            <!-- Download progress indicator (hidden until a download or launch is in progress) -->
+                            <StackPanel x:Name="DownloadIndicator"
+                                        IsVisible="False"
+                                        VerticalAlignment="Center"
+                                        Orientation="Horizontal"
+                                        Spacing="10"
+                                        Margin="0,0,8,0">
+                                <PathIcon x:Name="DownloadIndicatorIcon"
+                                          Width="22"
+                                          Height="22"
+                                          Foreground="#FFFFFF"
+                                          VerticalAlignment="Center"
+                                          HorizontalAlignment="Center"
+                                          Data="M11.63,15.51q-0.17-0.06-0.32-0.21L7.7,11.7Q7.4,11.4 7.41,11T7.7,10.3Q8,10 8.41,9.99q0.41-0.01 0.71,0.29L11,12.15V5q0-0.43 0.29-0.71T12,4t0.71,0.29T13,5v7.15l1.88-1.88q0.3-0.3 0.71-0.29T16.3,10.3q0.27,0.3 0.29,0.7T16.3,11.7l-3.6,3.6q-0.15,0.15-0.33,0.21T12,15.58t-0.38-0.06ZM6,20q-0.82,0-1.41-0.59T4,18V16q0-0.43 0.29-0.71T5,15t0.71,0.29T6,16v2H18V16q0-0.43 0.29-0.71T19,15t0.71,0.29T20,16v2q0,0.82-0.59,1.41T18,20H6Z" />
+                                <StackPanel Orientation="Vertical"
+                                            VerticalAlignment="Center"
+                                            Spacing="4">
+                                    <ProgressBar x:Name="DownloadProgressBar"
+                                                 Minimum="0"
+                                                 Maximum="100"
+                                                 Value="0"
+                                                 Width="200"
+                                                 Height="6"
+                                                 VerticalAlignment="Center"
+                                                 IsVisible="False" />
+                                    <TextBlock x:Name="DownloadStatusText"
+                                               Text="Ready"
+                                               FontSize="12"
+                                               Foreground="#CCC"
+                                               HorizontalAlignment="Left"
+                                               VerticalAlignment="Center"
+                                               FontWeight="Heavy" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- Back button -->
+                            <Button Classes="SidebarButton" Height="55" Width="35" x:Name="BackButton" ToolTip.Tip="Go back to previous page">
+                                <PathIcon Width="22"
+                                          Height="16"
+                                          Foreground="#FFFFFF"
+                                          Data="M280-200v-80h284q63 0 109.5-40T720-420q0-60-46.5-100T564-560H312l104 104-56 56-200-200 200-200 56 56-104 104h252q97 0 166.5 63T800-420q0 94-69.5 157T564-200H280Z" />
+                            </Button>
+
+                            <!-- Minimize button -->
+                            <Button Classes="SidebarButton" Height="55" Width="35" x:Name="MinimizeButton" ToolTip.Tip="Minimize">
+                                <PathIcon Width="22"
+                                          Height="16"
+                                          Foreground="#FFFFFF"
+                                          Data="M240-120v-80h480v80H240Z" />
+                            </Button>
+
+                            <!-- Maximize / restore button -->
+                            <Button Classes="SidebarButton" Height="55" Width="35" x:Name="MaximizeButton" ToolTip.Tip="Maximize">
+                                <PathIcon Width="22"
+                                          Height="16"
+                                          Foreground="#FFFFFF"
+                                          Data="M200-200v-240h80v160h160v80H200Zm480-320v-160H520v-80h240v240h-80Z" />
+                            </Button>
+
+                            <!-- Close button -->
+                            <Button Classes="SidebarButton" Height="55" Width="35" x:Name="CloseButton" ToolTip.Tip="Close">
+                                <PathIcon Width="22"
+                                          Height="16"
+                                          Foreground="#FFFFFF"
+                                          Data="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z" />
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Pages share one cell so each page fills the full available height.
+                         Every page provides its own internal scrolling where needed. -->
+                    <Border Grid.Row="1" Background="#101013" CornerRadius="13,0,0,0" ClipToBounds="True" >
+                        <Grid>
+                            <pages:Home_Old x:Name="HomePage_var0" />
+                            <pages:Home_Compact x:Name="HomePage_var1" />
+                            <pages:Home_Minmalistic x:Name="HomePage_var2" />
+                            <pages:Modpage x:Name="ModpagePage" />
+                            <pages:Settings x:Name="SettingsPage" />
+                            <pages:DeveloperSettings x:Name="DeveloperSettingsPage" />
+                            <pages:MyModpacks x:Name="MyModpacksPage" />
+                            <pages:Discovery x:Name="DiscoveryPage" />
+                            <pages:Modpack_page x:Name="ModpackEditPage" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+            <Grid>
+                <subpage:CreateModpack x:Name="CreateModpackPage"/>
+                 <subpage:AddModToModpack x:Name="AddModToModpackPage" IsVisible="False"/>
+                <subpage:Setup x:Name="SetupPage"/>
+            </Grid>
+                     <Border Background="Transparent"
+                    Width="8"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Stretch"
+                    Margin="0,14,0,14"
+                    Cursor="SizeWestEast"
+                    ZIndex="999"
+                    PointerPressed="LeftResize" />
+
+            <Border Background="Transparent"
+                    Width="8"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Stretch"
+                    Margin="0,14,0,14"
+                    Cursor="SizeWestEast"
+                    ZIndex="999"
+                    PointerPressed="RightResize" />
+
+            <Border Background="Transparent"
+                    Height="8"
+                    VerticalAlignment="Top"
+                    HorizontalAlignment="Stretch"
+                    Margin="14,0,14,0"
+                    Cursor="SizeNorthSouth"
+                    ZIndex="999"
+                    PointerPressed="TopResize" />
+
+            <Border Background="Transparent"
+                    Height="8"
+                    VerticalAlignment="Bottom"
+                    HorizontalAlignment="Stretch"
+                    Margin="14,0,14,0"
+                    Cursor="SizeNorthSouth"
+                    ZIndex="999"
+                    PointerPressed="BottomResize" />
+
+            <Border Background="Transparent"
+                    Width="14"
+                    Height="14"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Cursor="TopLeftCorner"
+                    ZIndex="1000"
+                    PointerPressed="TopLeftResize" />
+
+            <Border Background="Transparent"
+                    Width="14"
+                    Height="14"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Cursor="TopRightCorner"
+                    ZIndex="1000"
+                    PointerPressed="TopRightResize" />
+
+            <Border Background="Transparent"
+                    Width="14"
+                    Height="14"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Bottom"
+                    Cursor="BottomLeftCorner"
+                    ZIndex="1000"
+                    PointerPressed="BottomLeftResize" />
+
+            <Border Background="Transparent"
+                    Width="14"
+                    Height="14"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom"
+                    Cursor="BottomRightCorner"
+                    ZIndex="1000"
+                    PointerPressed="BottomRightResize" />
+        </Panel>
+
+    </Border>
+</Window>
