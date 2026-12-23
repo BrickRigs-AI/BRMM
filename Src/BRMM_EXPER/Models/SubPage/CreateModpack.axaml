@@ -1,0 +1,254 @@
+<ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="820"
+             x:Class="BRMM_EXPER.Models.SubPage.CreateModpack">
+    <Border Background="#88000000" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+        <Border HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Width="620"
+                Background="#101013"
+                BorderBrush="#222228"
+                CornerRadius="16"
+                ClipToBounds="True">
+
+            <StackPanel>
+                <Border Height="140"
+                        Background="#18181E"
+                        BorderBrush="#26262E"
+                        BorderThickness="0,0,0,1"
+                        ClipToBounds="True">
+                    <Panel>
+                        <Image x:Name="BannerImage"
+                               Stretch="UniformToFill"
+                               RenderOptions.BitmapInterpolationMode="MediumQuality" />
+                        <Button x:Name="CloseButton"
+                                Width="34"
+                                Height="34"
+                                Margin="14"
+                                Background="#AA101013"
+                                CornerRadius="17"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
+                                HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                Cursor="Hand">
+                            <PathIcon Width="13"
+                                      Height="13"
+                                      Foreground="#EEE"
+                                      Data="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z" />
+                        </Button>
+
+                        <Button x:Name="SelectBannerButton"
+                                Margin="14"
+                                Padding="12,6"
+                                Background="#CC1c1c20"
+                                BorderBrush="#33FFFFFF"
+                                BorderThickness="1"
+                                CornerRadius="16"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Bottom"
+                                Cursor="Hand">
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <PathIcon Width="14"
+                                          Height="14"
+                                          Foreground="#DDD"
+                                          Data="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm40-80h480L570-480 450-320l-90-120-120 160Zm-40 80v-560 560Z" />
+                                <TextBlock Text="Select Banner"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="#EEE" />
+                            </StackPanel>
+                        </Button>
+                    </Panel>
+                </Border>
+
+                <Border Padding="28,0,28,26">
+                    <StackPanel Spacing="16">
+
+                        <Grid ColumnDefinitions="Auto,*">
+                            <Button Grid.Column="0"
+                                    x:Name="SelectIconButton"
+                                    Width="102"
+                                    Height="102"
+                                    Margin="0,-38,16,0"
+                                    Padding="0"
+                                    Background="#1c1c20"
+                                    BorderBrush="#101013"
+                                    BorderThickness="4"
+                                    CornerRadius="18"
+                                    ClipToBounds="True"
+                                    Cursor="Hand"
+                                    ToolTip.Tip="Choose modpack icon">
+                                <Border CornerRadius="14" ClipToBounds="True">
+                                    <Panel>
+                                        <Image x:Name="IconImage"
+                                               Stretch="UniformToFill"
+                                               RenderOptions.BitmapInterpolationMode="MediumQuality" />
+
+                                        <StackPanel x:Name="IconPlaceholder"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    Spacing="3">
+                                            <PathIcon Width="22"
+                                                      Height="22"
+                                                      Foreground="#CCC"
+                                                      Data="M446.67-446.67H200v-66.66h246.67V-760h66.66v246.67H760v66.66H513.33V-200h-66.66v-246.67Z" />
+                                        </StackPanel>
+                                    </Panel>
+                                </Border>
+                            </Button>
+
+                            <StackPanel Grid.Column="1" Margin="0,10,0,0">
+                                <TextBlock Text="Create Modpack"
+                                           FontSize="26"
+                                           FontWeight="Bold"
+                                           Foreground="White" />
+                                <TextBlock Text="Configure a new modpack profile and choose your loader."
+                                           FontSize="13"
+                                           Foreground="#9999A1" />
+                            </StackPanel>
+                        </Grid>
+
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Modpack Name"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       Foreground="#F4F4F5" />
+                            <TextBox x:Name="ModpackNameTextBox"
+                                     Watermark="e.g. Realism &amp; Physics Pack"
+                                     Height="40"
+                                     Background="#1c1c20"
+                                     Foreground="White"
+                                     BorderBrush="#2E2E36"
+                                     BorderThickness="0"
+                                     CornerRadius="10"
+                                     Padding="12,0"
+                                     VerticalContentAlignment="Center"
+                                     FontSize="14" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Description"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       Foreground="#F4F4F5" />
+                            <TextBox x:Name="ModpackDescriptionTextBox"
+                                     Watermark="Write a short description of your modpack (optional)..."
+                                     Height="80"
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     Background="#1c1c20"
+                                     Foreground="White"
+                                     BorderThickness="0"
+                                     CornerRadius="10"
+                                     Padding="12,10"
+                                     VerticalContentAlignment="Top"
+                                     FontSize="14" />
+                        </StackPanel>
+
+                        <Border Height="1" Background="#26262E" Margin="0,2" />
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="Game Version" FontSize="17" FontWeight="Bold" Foreground="#F4F4F5" />
+                                <TextBlock Text="Select the base game release for this profile." FontSize="12" Foreground="#9999A1" Margin="0,2,0,0" />
+                            </StackPanel>
+
+                            <ComboBox Grid.Column="1"
+                                      x:Name="GameVersionComboBox"
+                                      Width="190"
+                                      Height="38"
+                                      SelectedIndex="0"
+                                      Background="#1c1c20"
+                                      Foreground="White"
+                                      CornerRadius="10">
+                                <ComboBoxItem Content="1.11" />
+                                <ComboBoxItem Content="1.10" />
+                                <ComboBoxItem Content="1.9" />
+                                <ComboBoxItem Content="1.8" />
+                            </ComboBox>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="DLL Mod Loader" FontSize="17" FontWeight="Bold" Foreground="#F4F4F5" />
+                                <TextBlock Text="Choose the modding API required by your mods." FontSize="12" Foreground="#9999A1" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <ComboBox Grid.Column="1"
+                                      x:Name="ModLoaderComboBox"
+                                      Width="190"
+                                      Height="38"
+                                      SelectedIndex="0"
+                                      Background="#1c1c20"
+                                      Foreground="White"
+                                      CornerRadius="10">
+                                <ComboBoxItem Content="None" />
+                                <ComboBoxItem Content="BrickRust" />
+                            </ComboBox>
+                        </Grid>
+
+                        <TextBlock x:Name="ErrorTextBlock"
+                                   IsVisible="False"
+                                   Foreground="#FF6B6B"
+                                   FontSize="13"
+                                   TextWrapping="Wrap" />
+
+                        <Border Height="1" Background="#26262E" Margin="0,4,0,2" />
+
+                        <Grid ColumnDefinitions="*,Auto,Auto">
+                            <Button Grid.Column="0"
+                                    x:Name="ImportModpackButton"
+                                    Content="Import .brmp"
+                                    Height="38"
+                                    Padding="16,0"
+                                    Background="Transparent"
+                                    BorderBrush="#2E2E36"
+                                    BorderThickness="1"
+                                    Foreground="#CCC"
+                                    FontSize="14"
+                                    FontWeight="SemiBold"
+                                    CornerRadius="20"
+                                    HorizontalAlignment="Left"
+                                    HorizontalContentAlignment="Center"
+                                    VerticalContentAlignment="Center"
+                                    Cursor="Hand" />
+
+                            <Button Grid.Column="1"
+                                    x:Name="CancelButton"
+                                    Content="Cancel"
+                                    Width="110"
+                                    Height="38"
+                                    Margin="0,0,10,0"
+                                    Background="#1c1c20"
+                                    Foreground="#CCC"
+                                    FontSize="14"
+                                    FontWeight="Bold"
+                                    BorderThickness="0"
+                                    CornerRadius="20"
+                                    HorizontalContentAlignment="Center"
+                                    VerticalContentAlignment="Center"
+                                    Cursor="Hand" />
+
+                            <Button Grid.Column="2"
+                                    x:Name="CreateButton"
+                                    Classes="CreateButton"
+                                    Content="Create"
+                                    Width="140"
+                                    Height="38"
+                                    Foreground="White"
+                                    FontSize="14"
+                                    FontWeight="Bold"
+                                    BorderThickness="0"
+                                    CornerRadius="20"
+                                    HorizontalContentAlignment="Center"
+                                    VerticalContentAlignment="Center"
+                                    Cursor="Hand" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+    </Border>
+</ContentPage>

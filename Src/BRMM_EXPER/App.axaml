@@ -1,0 +1,17 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="BRMM_EXPER.App"
+             xmlns:local="using:BRMM_EXPER"
+             RequestedThemeVariant="Dark">
+             <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+
+    <Application.DataTemplates>
+        <local:ViewLocator />
+    </Application.DataTemplates>
+
+    <Application.Styles>
+        <Fluent2Theme />
+        <StyleInclude Source="avares://BRMM/Styles/ModCardStyles.axaml" />
+        <StyleInclude Source="avares://BRMM/Styles/GeneralStyle.axaml" />
+    </Application.Styles>
+</Application>

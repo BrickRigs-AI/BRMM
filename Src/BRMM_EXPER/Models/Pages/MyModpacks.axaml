@@ -1,0 +1,177 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:brmm_exper="using:BRMM_EXPER"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1300" d:DesignHeight="700"
+             x:Class="BRMM_EXPER.Models.Pages.MyModpacks"
+             Background="#000000">
+
+    <Border CornerRadius="13,0,0,0"
+            ClipToBounds="True"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch">
+        <Grid RowDefinitions="Auto,Auto,Auto,*" Background="#000000">
+
+            <!-- Header -->
+            <Grid Grid.Row="0" Height="275">
+                <Image Source="/Assets/background.jpg"
+                       Stretch="UniformToFill"
+                       Opacity="0.65" />
+                <Border>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                            <GradientStop Color="#99000000" Offset="0" />
+                            <GradientStop Color="#66000000" Offset="0.5" />
+                            <GradientStop Color="#E6000000" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+                <StackPanel VerticalAlignment="Center"
+                            HorizontalAlignment="Center"
+                            Spacing="6">
+                    <TextBlock Text="Welcome to your Library"
+                               FontSize="45"
+                               FontWeight="ExtraBold"
+                               Foreground="#FFFFFF"
+                               HorizontalAlignment="Center" />
+                    <TextBlock Text="A place for your Modpacks to rest."
+                               FontSize="26"
+                               FontWeight="Bold"
+                               Foreground="#CCC"
+                               HorizontalAlignment="Center" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Search / Sort / Filter / Import toolbar -->
+            <Border Grid.Row="1"
+                    Background="#0A0B0E"
+                    BorderThickness="0"
+                    CornerRadius="10"
+                    Margin="18,8,18,10"
+                    Padding="10,8">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12">
+                    <TextBox x:Name="SearchBox"
+                             Grid.Column="0"
+                             Watermark="Search modpacks..."
+                             Background="#111318"
+                             Foreground="#F3F4F6"
+                             BorderThickness="0"
+                             CornerRadius="8"
+                             Padding="12,8"
+                             VerticalContentAlignment="Center" />
+
+                    <TextBlock Grid.Column="1"
+                               Text="Order by:"
+                               Foreground="#D1D5DB"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center" />
+
+                    <ComboBox x:Name="SortComboBox"
+                              Grid.Column="2"
+                              SelectedIndex="0"
+                              MinWidth="150"
+                              Background="#14161C"
+                              Foreground="#F3F4F6"
+                              BorderThickness="0"
+                              CornerRadius="8">
+                        <ComboBoxItem Content="Name (A-Z)" />
+                        <ComboBoxItem Content="Recently played" />
+                    </ComboBox>
+
+                    <TextBlock Grid.Column="3"
+                               Text="Version:"
+                               Foreground="#D1D5DB"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center" />
+
+                    <ComboBox x:Name="VersionFilterComboBox"
+                              Grid.Column="4"
+                              MinWidth="115"
+                              Background="#14161C"
+                              Foreground="#F3F4F6"
+                              BorderThickness="0"
+                              CornerRadius="8" />
+
+                    <TextBlock Grid.Column="5"
+                               Text="Import Modpack:"
+                               Foreground="#D1D5DB"
+                               FontWeight="SemiBold"
+                               TextAlignment="Right"
+                               VerticalAlignment="Center" />
+
+                    <Button x:Name="ImportModpackButton"
+                            Grid.Column="6"
+                            Width="40"
+                            Height="36"
+                            Padding="0"
+                            CornerRadius="8"
+                            Background="#16A34A"
+                            BorderBrush="#22C55E"
+                            BorderThickness="1"
+                            Cursor="Hand"
+                            ToolTip.Tip="Import .brm or .brmp modpack">
+                        <Path Data="M4,6 H12 M4,10 H16 M4,14 H12 M15,5 V11 M12,8 H18"
+                              Stroke="#FFFFFF"
+                              StrokeThickness="2"
+                              StrokeLineCap="Round"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center" />
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Status banner (import success / error feedback) -->
+            <Border Grid.Row="2"
+                    x:Name="StatusBanner"
+                    IsVisible="False"
+                    CornerRadius="8"
+                    Margin="18,0,18,10"
+                    Padding="12,8"
+                    Background="#14291E"
+                    BorderBrush="#22C55E"
+                    BorderThickness="1">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <TextBlock x:Name="StatusText"
+                               Grid.Column="0"
+                               Foreground="#FFFFFF"
+                               FontSize="13"
+                               VerticalAlignment="Center"
+                               TextWrapping="Wrap" />
+                    <Button x:Name="DismissStatusButton"
+                            Grid.Column="1"
+                            Content="✕"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Foreground="#D1D5DB"
+                            Padding="4,0"
+                            Cursor="Hand" />
+                </Grid>
+            </Border>
+
+            <!-- Modpacks list -->
+            <ScrollViewer Grid.Row="3"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto"
+                          Padding="18,4,18,24">
+                <Grid x:Name="MyModpacksList" HorizontalAlignment="Stretch">
+                    <TextBlock x:Name="EmptyStateText"
+                               Text="No modpacks found yet. Create or import one to get started."
+                               FontSize="15"
+                               Foreground="#9CA3AF"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               TextAlignment="Center"
+                               Margin="20,60"
+                               IsVisible="False" />
+
+                    <brmm_exper:ResponsiveGridPanel x:Name="ModpacksViewer"
+                                                    HorizontalAlignment="Stretch"
+                                                    MinItemWidth="600"
+                                                    ItemSpacing="18"
+                                                    LineSpacing="18" />
+                </Grid>
+            </ScrollViewer>
+        </Grid>
+    </Border>
+</UserControl>

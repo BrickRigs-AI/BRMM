@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="../BRMMInstaller/BRMMInstaller.csproj" Id="a6ee882f-e7fc-4a54-a609-1456d89435ac" />
+  <Project Path="../BRMMupdater/BRMMupdater.csproj" Id="4496f897-ffd5-4f73-b8b1-ca8935440a71" />
+  <Project Path="../BRMM_Core/BRMM_Core/BRMM_Core.csproj" />
+  <Project Path="BRMM.csproj" />
+</Solution>

@@ -1,0 +1,94 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:brmm_exper="using:BRMM_EXPER"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1700" d:DesignHeight="700"
+             x:Class="BRMM_EXPER.Models.Pages.Home_Compact"
+             xmlns:models="using:BRMM_EXPER.Models">
+    <brmm_exper:Page Grid.Row="2">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="10" Margin="10">
+                <!-- Your Modpacks header -->
+                <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                    <TextBlock Grid.Column="0"
+                               Text="Your Modpacks"
+                               FontSize="25"
+                               FontWeight="Bold"
+                               Foreground="#F4F4F5"
+                               VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Center"
+                                Spacing="10">
+                        <TextBlock Text="Order by:"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   Foreground="#CCC"
+                                   VerticalAlignment="Center" />
+                        <DropDownButton x:Name="ModpackOrderDropDown"
+                                        Content="None"
+                                        Width="200"
+                                        Height="30">
+                            <DropDownButton.Flyout>
+                                <MenuFlyout>
+                                    <MenuItem x:Name="OrderNoneMenuItem" Header="None" />
+                                    <MenuItem x:Name="OrderRecentlyPlayedMenuItem" Header="Recently played" />
+                                </MenuFlyout>
+                            </DropDownButton.Flyout>
+                        </DropDownButton>
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock x:Name="EmptyModpacksText"
+                           Text="No modpacks found yet. Create or import one to get started."
+                           FontSize="14"
+                           Foreground="#9CA3AF"
+                           HorizontalAlignment="Center"
+                           Margin="0,24"
+                           IsVisible="False" />
+
+                <brmm_exper:ResponsiveGridPanel x:Name="MyModpacksViewer"
+                                                HorizontalAlignment="Stretch"
+                                                MinItemWidth="600"
+                                                ItemSpacing="15"
+                                                LineSpacing="15" />
+
+                <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                    <Button x:Name="ShowMoreModpacksButton"
+                            Content="Show More"
+                            IsVisible="False"
+                            Cursor="Hand" />
+                </StackPanel>
+
+                <!-- Popular Mods List -->
+                <TextBlock Text="Popular mods"
+                           FontSize="25"
+                           FontWeight="Bold"
+                           Foreground="#F4F4F5"
+                           Margin="0,10,0,0" />
+
+                <TextBlock x:Name="EmptyModsText"
+                           Text="Loading mods..."
+                           FontSize="14"
+                           Foreground="#9CA3AF"
+                           HorizontalAlignment="Center"
+                           Margin="0,24"
+                           IsVisible="False" />
+
+                <brmm_exper:ResponsiveGridPanel x:Name="PopularModsViewer"
+                                                HorizontalAlignment="Stretch"
+                                                MinItemWidth="600"
+                                                ItemSpacing="10"
+                                                LineSpacing="10" />
+
+                <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                    <Button x:Name="ShowMoreModsButton"
+                            Content="Show More"
+                            IsVisible="False"
+                            Cursor="Hand" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </brmm_exper:Page>
+</UserControl>

@@ -1,0 +1,161 @@
+<ContentPage xmlns="https://github.com/avaloniaui"
+             xmlns:brmm_exper="using:BRMM_EXPER"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1300" d:DesignHeight="700"
+             x:Class="BRMM_EXPER.Models.Pages.Discovery">
+    <Border CornerRadius="13,0,0,0"
+            ClipToBounds="True"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch">
+        <Grid RowDefinitions="Auto,Auto,*" Background="#000000">
+
+            <!-- Header -->
+            <Grid Grid.Row="0" Height="275">
+                <Image Source="/Assets/background.jpg"
+                       Stretch="UniformToFill"
+                       Opacity="0.65" />
+                <Border>
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                            <GradientStop Color="#99000000" Offset="0" />
+                            <GradientStop Color="#66000000" Offset="0.5" />
+                            <GradientStop Color="#E6000000" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+                <StackPanel VerticalAlignment="Center"
+                            HorizontalAlignment="Center"
+                            Spacing="6">
+                    <TextBlock Text="Lets Search Some new"
+                               FontSize="45"
+                               FontWeight="ExtraBold"
+                               Foreground="#FFFFFF"
+                               HorizontalAlignment="Center" />
+                    <TextBlock Text="Mods and Modpacks together."
+                               FontSize="26"
+                               FontWeight="Bold"
+                               Foreground="#CCC"
+                               HorizontalAlignment="Center" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Search / Filter toolbar -->
+            <Border Grid.Row="1"
+                    Background="#0A0B0E"
+                    BorderThickness="0"
+                    CornerRadius="10"
+                    Margin="18,8,18,14"
+                    Padding="10,8">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12">
+                    <TextBox x:Name="SearchBox"
+                             Grid.Column="0"
+                             Watermark="Search mods or modpacks..."
+                             Background="#111318"
+                             Foreground="#F3F4F6"
+                             BorderThickness="0"
+                             CornerRadius="8"
+                             Padding="12,8"
+                             VerticalContentAlignment="Center" />
+
+                    <TextBlock Grid.Column="2"
+                               Text="Sort by:"
+                               Foreground="#D1D5DB"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center" />
+
+                    <ComboBox x:Name="SortFilterComboBox"
+                              Grid.Column="3"
+                              SelectedIndex="0"
+                              MinWidth="125"
+                              Background="#14161C"
+                              Foreground="#F3F4F6"
+                              BorderThickness="0"
+                              CornerRadius="8">
+                        <ComboBoxItem Content="Downloads" />
+                        <ComboBoxItem Content="Follows" />
+                        <ComboBoxItem Content="Newest" />
+                        <ComboBoxItem Content="Name (A-Z)" />
+                    </ComboBox>
+
+                    <TextBlock Grid.Column="4"
+                               Text="Tag:"
+                               Foreground="#D1D5DB"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center" />
+
+                    <ComboBox x:Name="TagFilterComboBox"
+                              Grid.Column="5"
+                              MinWidth="125"
+                              Background="#14161C"
+                              Foreground="#F3F4F6"
+                              BorderThickness="0"
+                              CornerRadius="8" />
+
+                    <TextBlock Grid.Column="6"
+                               Text="Version:"
+                               Foreground="#D1D5DB"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center" />
+
+                    <ComboBox x:Name="VersionFilterComboBox"
+                              Grid.Column="7"
+                              MinWidth="125"
+                              Background="#14161C"
+                              Foreground="#F3F4F6"
+                              BorderThickness="0"
+                              CornerRadius="8" />
+
+                    <CheckBox x:Name="Modpacks"
+                              Grid.Column="8"
+                              Content="Modpacks?"
+                              Foreground="#D1D5DB"
+                              FontWeight="SemiBold"
+                              VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+
+            <!-- Results -->
+            <ScrollViewer x:Name="ResultsScrollViewer"
+                          Grid.Row="2"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto"
+                          Padding="18,4,18,24">
+                <StackPanel Spacing="18" HorizontalAlignment="Stretch">
+                    <Grid HorizontalAlignment="Stretch">
+                        <TextBlock x:Name="EmptyStateText"
+                                   Text="Loading mods..."
+                                   FontSize="15"
+                                   Foreground="#9CA3AF"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   TextAlignment="Center"
+                                   Margin="20,60"
+                                   IsVisible="True" />
+
+                        <brmm_exper:ResponsiveGridPanel x:Name="ModpacksViewer"
+                                                        HorizontalAlignment="Stretch"
+                                                        MinItemWidth="600"
+                                                        ItemSpacing="18"
+                                                        LineSpacing="18" />
+                    </Grid>
+
+                    <Button x:Name="LoadMoreButton"
+                            Content="Load more"
+                            IsVisible="False"
+                            HorizontalAlignment="Center"
+                            Padding="24,10"
+                            CornerRadius="10"
+                            Background="#14161C"
+                            Foreground="#F3F4F6"
+                            FontSize="14"
+                            FontWeight="SemiBold"
+                            BorderThickness="1"
+                            BorderBrush="#26262E"
+                            Cursor="Hand" />
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Border>
+</ContentPage>
