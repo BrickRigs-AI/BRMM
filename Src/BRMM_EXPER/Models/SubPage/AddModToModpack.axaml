@@ -55,13 +55,21 @@
 
                     <ComboBox x:Name="GameVersionComboBox"
                               HorizontalAlignment="Stretch"
-                              Height="38"
+                              MinHeight="48"
+                              Padding="12,6"
                               Background="#1C1C20"
                               Foreground="#FFFFFF"
                               CornerRadius="10">
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="local:ModVersionOption">
-                                <TextBlock Text="{Binding DisplayText}" />
+                                <StackPanel Spacing="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding DisplayText}"
+                                               FontSize="14"
+                                               Foreground="#FFFFFF" />
+                                    <TextBlock Text="{Binding SubtitleText}"
+                                               FontSize="11"
+                                               Foreground="#CCCCCC" />
+                                </StackPanel>
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>

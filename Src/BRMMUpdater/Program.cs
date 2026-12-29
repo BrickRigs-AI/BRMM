@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Diagnostics;
+using System.Formats.Tar;
 using System.IO;
 using System.IO.Compression;
 using System.Net.Http;
@@ -14,7 +15,7 @@ internal static class Program
 
         if (!TryParseArgs(args, out int waitPid, out string? url, out string? targetDir, out string exeName))
         {
-            Console.WriteLine("Usage: BRMMupdater --pid <pid> --url <zip_url> --target <app_dir> --exe <exe_name>");
+            Console.WriteLine("Usage: BRMMupdater --pid <pid> --url <archive_url> --target <app_dir> --exe <exe_name>");
             Console.WriteLine("Example:");
             Console.WriteLine("  BRMMupdater.exe --pid 1234 --url https://github.com/BrickRigs-AI/BRMM/releases/latest/download/BRMM-win-x64.zip --target \"C:\\Games\\BRMM\" --exe BRMM.exe");
             return 1;
@@ -28,7 +29,8 @@ internal static class Program
 
         string rootDir = Path.GetFullPath(targetDir!);
         string workDir = Path.Combine(Path.GetTempPath(), "BRMM-Update-" + Guid.NewGuid().ToString("N"));
-        string tempZip = Path.Combine(workDir, "update.zip");
+        bool isTarGz = IsTarGzUrl(url!);
+        string tempArchive = Path.Combine(workDir, isTarGz ? "update.tar.gz" : "update.zip");
         string tempExtract = Path.Combine(workDir, "extracted");
 
         try
@@ -44,16 +46,17 @@ internal static class Program
             Directory.CreateDirectory(tempExtract);
 
             Console.WriteLine("Downloading update from: " + url);
-            await DownloadWithProgressAsync(url!, tempZip);
+            await DownloadWithProgressAsync(url!, tempArchive);
 
             Console.WriteLine("Extracting update archive...");
-            ZipFile.ExtractToDirectory(tempZip, tempExtract);
+            await ExtractArchiveAsync(tempArchive, tempExtract, isTarGz);
 
             // Handle archives that wrap all files inside a single subfolder
             string sourceRoot = tempExtract;
             string[] topDirs = Directory.GetDirectories(tempExtract);
             string[] topFiles = Directory.GetFiles(tempExtract);
-            if (topDirs.Length == 1 && topFiles.Length == 0 && File.Exists(Path.Combine(topDirs[0], exeName)))
+            if (topDirs.Length == 1 && topFiles.Length == 0 &&
+                (File.Exists(Path.Combine(topDirs[0], exeName)) || Directory.Exists(Path.Combine(topDirs[0], exeName))))
             {
                 sourceRoot = topDirs[0];
             }
@@ -79,7 +82,7 @@ internal static class Program
                 Directory.CreateDirectory(Path.GetDirectoryName(destPath)!);
                 await CopyWithRetryAsync(file, destPath);
 
-                if (OperatingSystem.IsLinux())
+                if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
                 {
                     string fileName = Path.GetFileName(destPath);
                     string ext = Path.GetExtension(destPath);
@@ -88,7 +91,8 @@ internal static class Program
                         fileName.Equals("BRMMupdater", StringComparison.Ordinal) ||
                         string.IsNullOrEmpty(ext) ||
                         ext.Equals(".sh", StringComparison.OrdinalIgnoreCase) ||
-                        ext.Equals(".so", StringComparison.OrdinalIgnoreCase))
+                        ext.Equals(".so", StringComparison.OrdinalIgnoreCase) ||
+                        ext.Equals(".dylib", StringComparison.OrdinalIgnoreCase))
                     {
                         File.SetUnixFileMode(
                             destPath,
@@ -104,7 +108,18 @@ internal static class Program
             Console.WriteLine("Update completed.");
 
             string exePath = Path.Combine(rootDir, exeName);
-            if (File.Exists(exePath))
+            if (OperatingSystem.IsMacOS() && Directory.Exists(exePath) && exePath.EndsWith(".app", StringComparison.OrdinalIgnoreCase))
+            {
+                Console.WriteLine($"Launching {exeName}...");
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = "open",
+                    Arguments = $"\"{exePath}\"",
+                    WorkingDirectory = rootDir,
+                    UseShellExecute = false
+                });
+            }
+            else if (File.Exists(exePath))
             {
                 Console.WriteLine($"Launching {exeName}...");
                 Process.Start(new ProcessStartInfo
@@ -137,6 +152,29 @@ internal static class Program
             {
             }
         }
+    }
+
+    private static async Task ExtractArchiveAsync(string archivePath, string destinationDir, bool isTarGz)
+    {
+        if (!isTarGz)
+        {
+            ZipFile.ExtractToDirectory(archivePath, destinationDir, overwriteFiles: true);
+            return;
+        }
+
+        await using FileStream fs = File.OpenRead(archivePath);
+        await using var gzip = new GZipStream(fs, CompressionMode.Decompress);
+        await TarFile.ExtractToDirectoryAsync(gzip, destinationDir, overwriteFiles: true);
+    }
+
+    private static bool IsTarGzUrl(string url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out Uri? uri))
+            return false;
+
+        string path = uri.AbsolutePath;
+        return path.EndsWith(".tar.gz", StringComparison.OrdinalIgnoreCase) ||
+               path.EndsWith(".tgz", StringComparison.OrdinalIgnoreCase);
     }
 
     private static async Task DownloadWithProgressAsync(string url, string destinationPath)

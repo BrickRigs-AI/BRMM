@@ -109,14 +109,16 @@
                             Background="#16A34A"
                             BorderBrush="#22C55E"
                             BorderThickness="1"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
                             Cursor="Hand"
                             ToolTip.Tip="Import .brm or .brmp modpack">
-                        <Path Data="M4,6 H12 M4,10 H16 M4,14 H12 M15,5 V11 M12,8 H18"
-                              Stroke="#FFFFFF"
-                              StrokeThickness="2"
-                              StrokeLineCap="Round"
-                              HorizontalAlignment="Center"
-                              VerticalAlignment="Center" />
+                        <PathIcon Width="20"
+                                  Height="20"
+                                  Foreground="#FFFFFF"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"
+                                  Data="M450-328v-357L322-557l-42-43 200-200 200 200-42 43-128-128v357h-60ZM220-160q-24 0-42-18t-18-42v-143h60v143h520v-143h60v143q0 24-18 42t-42 18H220Z" />
                     </Button>
                 </Grid>
             </Border>

@@ -71,16 +71,69 @@ public static class BrmmCoreStorage
         File.Delete(path);
     }
 
-    public static void AddMod(string applicationDirectory, Modpack modpack, ModCard_v mod, int version = 0)
+    public static void AddMod(string applicationDirectory, Modpack modpack, ModCard_v mod, int version = 0) =>
+        AddMod(applicationDirectory, modpack, mod, version, versionId: null, pinVersion: false);
+
+    public static void AddMod(string applicationDirectory, Modpack modpack, ModCard_v mod, int version, int? versionId) =>
+        AddMod(applicationDirectory, modpack, mod, version, versionId, pinVersion: false);
+
+    public static void AddMod(string applicationDirectory, Modpack modpack, ModCard_v mod, int version, int? versionId, bool pinVersion)
     {
         ArgumentNullException.ThrowIfNull(modpack);
         ArgumentNullException.ThrowIfNull(mod);
         var added = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        AddModAndDependencies(modpack, mod, version, added);
+        AddModAndDependencies(modpack, mod, version, versionId, pinVersion, added, isRoot: true);
         SaveModpack(applicationDirectory, modpack);
     }
 
-    private static void AddModAndDependencies(Modpack modpack, ModCard_v mod, int version, HashSet<string> added)
+    internal static ModVersionInfo? ResolveModVersion(
+        ModCard_v? mod,
+        int versionType,
+        int? versionId = null,
+        bool allowFallback = false)
+    {
+        if (mod?.Versions is null || mod.Versions.Length == 0)
+            return null;
+
+        if (versionId is > 0)
+        {
+            ModVersionInfo? byId = mod.Versions.FirstOrDefault(v => v is not null && v.Id == versionId.Value);
+            if (byId is not null)
+                return byId;
+        }
+
+        ModVersionInfo? byType = mod.Versions
+            .Where(v => v is not null && v.Type == versionType)
+            .OrderByDescending(v => v.UpdatedAt ?? DateTime.MinValue)
+            .ThenByDescending(v => v.ModVersion)
+            .ThenByDescending(v => v.Id)
+            .FirstOrDefault();
+
+        if (byType is not null || !allowFallback)
+            return byType;
+
+        return mod.Versions
+            .Where(v => v is not null && v.Type == 0)
+            .OrderByDescending(v => v.UpdatedAt ?? DateTime.MinValue)
+            .ThenByDescending(v => v.ModVersion)
+            .ThenByDescending(v => v.Id)
+            .FirstOrDefault()
+            ?? mod.Versions
+                .Where(v => v is not null)
+                .OrderByDescending(v => v.UpdatedAt ?? DateTime.MinValue)
+                .ThenByDescending(v => v.ModVersion)
+                .ThenByDescending(v => v.Id)
+                .FirstOrDefault();
+    }
+
+    private static void AddModAndDependencies(
+        Modpack modpack,
+        ModCard_v mod,
+        int version,
+        int? versionId,
+        bool pinVersion,
+        HashSet<string> added,
+        bool isRoot)
     {
         string? id = mod.Identifier;
         if (string.IsNullOrWhiteSpace(id))
@@ -88,21 +141,42 @@ public static class BrmmCoreStorage
         if (!added.Add(id))
             return;
 
+        ModVersionInfo? selectedVersion = ResolveModVersion(
+            mod,
+            version,
+            isRoot ? versionId : null,
+            allowFallback: !isRoot);
+
+        int resolvedType = selectedVersion?.Type ?? (isRoot ? version : 0);
+        int modVersion = selectedVersion is not null
+            ? (selectedVersion.ModVersion == 0 && mod.Versions.Length == 1 && mod.ModVersion > 0
+                ? mod.ModVersion
+                : selectedVersion.ModVersion)
+            : mod.ModVersion;
+
         if (!modpack.ModList.Any(item => string.Equals(item.Modid, id, StringComparison.OrdinalIgnoreCase)))
         {
             modpack.ModList.Add(new ModpackMod
             {
                 Modid = id,
-                Version = version,
-                ModVersion = mod.ModVersion,
+                Version = resolvedType,
+                VersionId = selectedVersion?.Id ?? (isRoot ? versionId : null),
+                PinVersionId = isRoot && pinVersion && (selectedVersion?.Id ?? versionId) is > 0,
+                ModVersion = modVersion,
+                UpdatedAt = selectedVersion?.UpdatedAt,
                 Enable = true
             });
         }
 
-        if (mod.AdditionalMods is not null)
+        if (selectedVersion?.AdditionalMods is not null)
         {
-            foreach (ModCard_v dependency in mod.AdditionalMods)
-                AddModAndDependencies(modpack, dependency, version, added);
+            foreach (ModCard_v dependency in selectedVersion.AdditionalMods)
+            {
+                if (dependency is null)
+                    continue;
+
+                AddModAndDependencies(modpack, dependency, version, versionId: null, pinVersion: false, added, isRoot: false);
+            }
         }
     }
 
@@ -370,6 +444,7 @@ public static class BrmmCoreStorage
 
         return null;
     }
+
     public static void LaunchGame(string? steamPath = null)
     {
         if (OperatingSystem.IsWindows())
@@ -394,7 +469,6 @@ public static class BrmmCoreStorage
                 }
             }
 
-            // Fallback via Steam URI protocol
             Process.Start(new ProcessStartInfo($"steam://rungameid/{BrickRigsAppId}")
             {
                 UseShellExecute = true
@@ -414,7 +488,6 @@ public static class BrmmCoreStorage
             }
             catch
             {
-                // Fallback via desktop URI handler (works with Flatpak / custom Steam wrappers)
                 Process.Start(new ProcessStartInfo("xdg-open", $"steam://rungameid/{BrickRigsAppId}")
                 {
                     UseShellExecute = false
@@ -455,7 +528,6 @@ public static class BrmmCoreStorage
                     if (process.ProcessName.Contains("BrickRigs", StringComparison.OrdinalIgnoreCase))
                         return true;
 
-                    // On Linux/Proton, /proc/<pid>/comm is capped at 15 chars, so also check cmdline
                     if (OperatingSystem.IsLinux())
                     {
                         string cmdlinePath = $"/proc/{process.Id}/cmdline";
@@ -515,6 +587,12 @@ public static class BrmmCoreStorage
         SaveModpack(applicationDirectory, modpack);
     }
 
+    internal static bool IsValidModpackName(string? name) =>
+        !string.IsNullOrWhiteSpace(name) &&
+        name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 &&
+        !name.Contains('/') &&
+        !name.Contains('\\');
+
     private static string GetModpackDirectory(string applicationDirectory) => Path.Combine(applicationDirectory, "Modpacks");
 
     private static string GetModpackPath(string applicationDirectory, string name)
@@ -525,7 +603,7 @@ public static class BrmmCoreStorage
 
     private static void ValidateName(string? name)
     {
-        if (string.IsNullOrWhiteSpace(name) || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || name.Contains('/') || name.Contains('\\'))
+        if (!IsValidModpackName(name))
             throw new ArgumentException("Modpack name must be a non-empty filename.", nameof(name));
     }
 }

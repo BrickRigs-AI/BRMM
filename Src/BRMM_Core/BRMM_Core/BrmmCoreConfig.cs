@@ -6,7 +6,7 @@ namespace BRMM_Core
 {
     public static class BrmmCoreConfig
     {
-        private static string version = "0.1.0R.1F";
+        private static string version = "0.1.1R.2F";
 
         public static string GetVersion()
         {

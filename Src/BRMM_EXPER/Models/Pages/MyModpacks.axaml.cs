@@ -31,6 +31,7 @@ namespace BRMM_EXPER.Models.Pages
 
         private static Geometry? _playIconGeometry;
         private static Geometry? _clockIconGeometry;
+        private static Geometry? _modsIconGeometry;
 
         private static readonly ImmutableSolidColorBrush MutedTextBrush = new(0xFF9CA3AF);
         private static readonly ImmutableSolidColorBrush ErrorBannerBg = new(0xFF2B1416);
@@ -201,6 +202,7 @@ namespace BRMM_EXPER.Models.Pages
             string author = string.IsNullOrWhiteSpace(pack.Author) ? "Unknown author" : pack.Author;
             string version = string.IsNullOrWhiteSpace(pack.Version) ? "1.0" : pack.Version;
             int modCount = pack.ModList?.Count ?? 0;
+            string modCountText = modCount == 1 ? "1 mod" : $"{modCount} mods";
 
             var modpackVm = new ModCard_v
             {
@@ -208,7 +210,7 @@ namespace BRMM_EXPER.Models.Pages
                 Description = pack.Description,
                 Owner = new BrmmContributor { Username = author },
                 IsModpack = true,
-                Tags = new[] { version, modCount == 1 ? "1 mod" : $"{modCount} mods" },
+                Tags = new[] { version },
                 Downloads = 0,
                 Follows = 0,
             };
@@ -221,8 +223,35 @@ namespace BRMM_EXPER.Models.Pages
                 "M320-202v-560l440 280-440 280Zm66.67-280Zm0 158.67L636-482 386.67-640.67v317.34Z");
             _clockIconGeometry ??= Geometry.Parse(
                 "M480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm132-212L440-464v-216h80v184l148 148-56 56Z");
+            _modsIconGeometry ??= Geometry.Parse(
+                "M480-120 120-400l66-51 294 229 294-229 66 51-360 280Zm0-160L120-560l360-280 360 280-360 280Zm0-101 229-179-229-179-229 179 229 179Z");
 
             card.DataStackPanel.Children.Clear();
+            card.DataStackPanel.Children.Add(new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 6,
+                VerticalAlignment = VerticalAlignment.Center,
+                Children =
+                {
+                    new PathIcon
+                    {
+                        Width = 17,
+                        Height = 17,
+                        Foreground = MutedTextBrush,
+                        Data = _modsIconGeometry,
+                        VerticalAlignment = VerticalAlignment.Center
+                    },
+                    new TextBlock
+                    {
+                        Text = modCountText,
+                        FontSize = 13,
+                        FontWeight = FontWeight.SemiBold,
+                        Foreground = MutedTextBrush,
+                        VerticalAlignment = VerticalAlignment.Center
+                    }
+                }
+            });
             card.DataStackPanel.Children.Add(new StackPanel
             {
                 Orientation = Orientation.Horizontal,

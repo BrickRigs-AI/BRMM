@@ -27,6 +27,34 @@
             <Setter Property="BorderBrush" Value="#F5961A"/>
         </Style>
 
+        <Style Selector="ComboBox.PackInputCombo">
+            <Setter Property="Background" Value="#0E0E12"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="9"/>
+            <Setter Property="Padding" Value="11,8"/>
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#F4F4F5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <Style Selector="ComboBox.PackVersionCombo">
+            <Setter Property="Background" Value="#14141A"/>
+            <Setter Property="BorderBrush" Value="#272732"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="11"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Width" Value="200"/>
+            <Setter Property="Height" Value="90"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="#F4F4F5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="ComboBox.PackVersionCombo:pointerover">
+            <Setter Property="BorderBrush" Value="#F5961A"/>
+        </Style>
+
         <Style Selector="Button.PackBtn">
             <Setter Property="Background" Value="#1B1B22"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -246,6 +274,17 @@
                                            Text="by Unknown"
                                            FontSize="13"
                                            Foreground="#D1D5DB"/>
+                                <TextBlock x:Name="HeaderVersionDot"
+                                           Text="•"
+                                           FontSize="13"
+                                           Foreground="#71717A"
+                                           IsVisible="False"/>
+                                <TextBlock x:Name="HeaderVersionText"
+                                           Text=""
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           Foreground="#F5961A"
+                                           IsVisible="False"/>
                                 <TextBlock Text="•" FontSize="13" Foreground="#71717A"/>
                                 <TextBlock x:Name="HeaderLastPlayedText"
                                            Text="Last played: Never"
@@ -442,11 +481,60 @@
                                                                    TextTrimming="CharacterEllipsis"/>
                                                     </StackPanel>
 
-                                                    <!-- Red Trash + HardwareSwitch CheckBox -->
+                                                    <!-- Version Switcher / Badge + Red Trash + HardwareSwitch CheckBox -->
                                                     <StackPanel Grid.Column="2"
                                                                 Orientation="Horizontal"
                                                                 Spacing="10"
                                                                 VerticalAlignment="Center">
+
+                                                        <!-- Wiele wersji: przełączalny ComboBox (Width=200, Height=90) -->
+                                                        <ComboBox Classes="PackVersionCombo"
+                                                                  IsVisible="{Binding HasMultipleVersions}"
+                                                                  DataContextChanged="OnVersionComboDataContextChanged"
+                                                                  SelectionChanged="OnModVersionSelectionChanged"
+                                                                  VerticalAlignment="Center"
+                                                                  ToolTip.Tip="Switch mod version">
+                                                            <ComboBox.ItemTemplate>
+                                                                <DataTemplate x:DataType="pages:ModpackModVersionOption">
+                                                                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                                                                        <TextBlock Text="{Binding DisplayText}"
+                                                                                   FontSize="13"
+                                                                                   FontWeight="SemiBold"
+                                                                                   Foreground="#FFFFFF"
+                                                                                   TextTrimming="CharacterEllipsis"/>
+                                                                        <TextBlock Text="{Binding SubtitleText}"
+                                                                                   FontSize="11"
+                                                                                   Foreground="#9CA3AF"
+                                                                                   TextTrimming="CharacterEllipsis"/>
+                                                                    </StackPanel>
+                                                                </DataTemplate>
+                                                            </ComboBox.ItemTemplate>
+                                                        </ComboBox>
+
+                                                        <!-- Jedna wersja / lokalny mod: plakietka (Width=200, Height=90) -->
+                                                        <Border IsVisible="{Binding HasSingleVersion}"
+                                                                Background="#14141A"
+                                                                BorderBrush="#23232B"
+                                                                BorderThickness="1"
+                                                                CornerRadius="11"
+                                                                Padding="12,8"
+                                                                Width="200"
+                                                                Height="90"
+                                                                VerticalAlignment="Center">
+                                                            <StackPanel Spacing="2" VerticalAlignment="Center">
+                                                                <TextBlock Text="{Binding CurrentVersionDisplay}"
+                                                                           FontSize="13"
+                                                                           FontWeight="SemiBold"
+                                                                           Foreground="#E4E4E7"
+                                                                           TextTrimming="CharacterEllipsis"/>
+                                                                <TextBlock Text="{Binding CurrentVersionSubtitle}"
+                                                                           IsVisible="{Binding HasVersionSubtitle}"
+                                                                           FontSize="11"
+                                                                           Foreground="#9CA3AF"
+                                                                           TextTrimming="CharacterEllipsis"/>
+                                                            </StackPanel>
+                                                        </Border>
+
                                                         <Button Classes="ModDeleteIconBtn"
                                                                 Click="OnRemoveModClick"
                                                                 ToolTip.Tip="Remove mod from modpack">
@@ -507,7 +595,7 @@
                                             BorderThickness="0"
                                             CornerRadius="12"
                                             Padding="18">
-                                        <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="14">
+                                        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="14">
                                             <StackPanel Grid.Row="0" Spacing="2">
                                                 <TextBlock Text="Edit Modpack Details"
                                                            FontSize="17"
@@ -526,18 +614,34 @@
                                             </StackPanel>
 
                                             <StackPanel Grid.Row="2" Spacing="6">
+                                                <TextBlock Text="Modpack Version" FontSize="12" FontWeight="SemiBold" Foreground="#9CA3AF"/>
+                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                    <ComboBox x:Name="VersionComboBox"
+                                                              Grid.Column="0"
+                                                              Classes="PackInputCombo"
+                                                              HorizontalAlignment="Stretch"/>
+                                                    <TextBox x:Name="CustomVersionTextBox"
+                                                             Grid.Column="1"
+                                                             Classes="PackInput"
+                                                             Width="180"
+                                                             IsVisible="False"
+                                                             Watermark="e.g. 1.11.0"/>
+                                                </Grid>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Row="3" Spacing="6">
                                                 <TextBlock Text="Description" FontSize="12" FontWeight="SemiBold" Foreground="#9CA3AF"/>
                                                 <TextBox x:Name="DescriptionTextBox"
                                                          Classes="PackInput"
                                                          Watermark="Describe your modpack..."
                                                          AcceptsReturn="True"
                                                          TextWrapping="Wrap"
-                                                         MinHeight="145"
-                                                         MaxHeight="260"
+                                                         MinHeight="130"
+                                                         MaxHeight="240"
                                                          VerticalContentAlignment="Top"/>
                                             </StackPanel>
 
-                                            <Button Grid.Row="3"
+                                            <Button Grid.Row="4"
                                                     x:Name="SaveChangesButton"
                                                     Classes="PackPrimaryBtn"
                                                     HorizontalAlignment="Stretch"

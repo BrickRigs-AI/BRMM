@@ -2,8 +2,8 @@
 
 The source code is located inside the `Src` folder and is split into four projects:
 - `BRMM_Core` — shared core logic, mod/modpack storage, and API client
-- `BRMM_EXPER` — main Avalonia desktop application
-- `BRMMupdater` — standalone auto-updater binary
+- `BRMM_EXPER` — main cross-platform Avalonia desktop application (Windows, Linux, macOS)
+- `BRMMupdater` — standalone cross-platform auto-updater binary (supports `.zip` and `.tar.gz` updates on Windows, Linux, and macOS)
 - `BRMMInstaller` — builds both the Windows `.msi` (`WixSharp`) and Linux `.deb` packages
 
 ### Prerequisites
@@ -11,7 +11,7 @@ The source code is located inside the `Src` folder and is split into four projec
 To build and run BRMM from source, you'll need:
 - **[.NET 11 SDK](https://dotnet.microsoft.com/download)** (or newer)
 - **Windows:** **Visual Studio** (with the **.NET desktop development** workload) — *or JetBrains Rider / VS Code with C# Dev Kit*
-- **Linux:** Any IDE/editor (**JetBrains Rider** or **VS Code** with C# Dev Kit) or just the `dotnet` CLI (`dpkg-deb` is preinstalled on Debian/Ubuntu for `.deb` packaging)
+- **Linux / macOS:** Any IDE/editor (**JetBrains Rider** or **VS Code** with C# Dev Kit) or just the `dotnet` CLI (`dpkg-deb` is preinstalled on Debian/Ubuntu for `.deb` packaging; `tar`/`zip` for portable archives)
 - **WiX Toolset CLI v6.0.2** *(Windows only — needed if you plan to build the `.msi` installer)*:
   ```bat
   dotnet tool install --global wix --version 6.0.2
@@ -31,7 +31,7 @@ dotnet restore
 1. Open the `BRMM_EXPER` solution (`.sln` / `.slnx`) in **Visual Studio**.
 2. Set **`BRMM_EXPER`** as the Startup Project and press **F5**.
 
-#### Linux (Terminal)
+#### Linux / macOS (Terminal)
 From the `Src` folder:
 ```bash
 dotnet run --project "$(find ./BRMM_EXPER -name '*.csproj' ! -name '*Test*' | head -n 1)"
@@ -41,13 +41,21 @@ dotnet run --project "$(find ./BRMM_EXPER -name '*.csproj' ! -name '*Test*' | he
 
 ---
 
-## Building the Installers (`.msi` / `.deb`)
+## Building Portable Archives & Installers (`.zip` / `.tar.gz` / `.msi` / `.deb`)
 
-All installer outputs are placed in `Src/installer_out/`.
+All installer outputs (`.msi`, `.deb`) are placed in `Src/installer_out/`, and portable multi-OS archives (`.zip`, `.tar.gz`) are placed in `Src/publish/`.
 
-### On Windows (`cmd.exe` in `Src\`)
+### All OSes Portable Builds + Windows `.msi` (`cmd.exe` in `Src\`)
 
-**Windows (`.msi`):**
+Builds `BRMM_Core`, publishes self-contained `BRMM_EXPER` + `BRMMupdater` binaries for **all target platforms** (`win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`), packages `publish/BRMM-<rid>.zip` (and `publish/BRMM-linux-*.tar.gz`), and builds the Windows `.msi` installer from `dist\`:
+
+```bat
+powershell -NoProfile -Command "$ErrorActionPreference='Stop'; function Get-Proj($d){ $p=@(Get-ChildItem $d -Recurse -Filter *.csproj | Where-Object { $_.Name -notmatch 'Test' }); if($p.Count -ne 1){ Write-Host ('Multiple or zero .csproj files in ' + $d + ':'); $p.FullName; exit 1 }; $p[0].FullName }; $dist=Join-Path $PWD 'dist'; $pub=Join-Path $PWD 'publish'; if(Test-Path $dist){ Remove-Item $dist -Recurse -Force }; if(Test-Path $pub){ Remove-Item $pub -Recurse -Force }; New-Item -ItemType Directory $dist | Out-Null; New-Item -ItemType Directory $pub | Out-Null; $core=Get-Proj '.\BRMM_Core'; $exper=Get-Proj '.\BRMM_EXPER'; $upd=Get-Proj '.\BRMMupdater'; $inst=Get-Proj '.\BRMMInstaller'; dotnet build $core -c Release; if($LASTEXITCODE){exit $LASTEXITCODE}; $rids=@('win-x64','win-arm64','linux-x64','linux-arm64','osx-x64','osx-arm64'); foreach($rid in $rids){ $out=if($rid -eq 'win-x64'){ $dist } else { Join-Path $pub $rid }; New-Item -ItemType Directory $out -Force | Out-Null; dotnet publish $exper -c Release -r $rid --self-contained true -p:DebugType=None -o $out; if($LASTEXITCODE){exit $LASTEXITCODE}; dotnet publish $upd -c Release -r $rid --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o $out; if($LASTEXITCODE){exit $LASTEXITCODE}; Get-ChildItem $out -Filter *.pdb -Recurse | Remove-Item -Force; $zip=Join-Path $pub ('BRMM-' + $rid + '.zip'); if(Get-Command tar -ErrorAction SilentlyContinue){ tar -a -cf $zip -C $out . ; if($rid -like 'linux-*'){ tar -czf (Join-Path $pub ('BRMM-' + $rid + '.tar.gz')) -C $out . } } else { Compress-Archive -Path (Join-Path $out '*') -DestinationPath $zip -Force } }; if($env:OS -eq 'Windows_NT'){ dotnet run --project $inst -c Release; if($LASTEXITCODE){exit $LASTEXITCODE} }"
+```
+
+### Single-Target Installer Builds on Windows (`cmd.exe` in `Src\`)
+
+**Windows (`.msi` only):**
 ```bat
 powershell -NoProfile -Command "$ErrorActionPreference='Stop'; function Get-Proj($d){ $p=@(Get-ChildItem $d -Recurse -Filter *.csproj | Where-Object { $_.Name -notmatch 'Test' }); if($p.Count -ne 1){ Write-Host ('Multiple or zero .csproj files in ' + $d + ':'); $p.FullName; exit 1 }; $p[0].FullName }; $dist=Join-Path $PWD 'dist'; if(Test-Path $dist){ Remove-Item $dist -Recurse -Force }; New-Item -ItemType Directory $dist | Out-Null; dotnet build (Get-Proj '.\BRMM_Core') -c Release; if($LASTEXITCODE){exit $LASTEXITCODE}; dotnet publish (Get-Proj '.\BRMM_EXPER') -c Release -r win-x64 --self-contained true -p:DebugType=None -o $dist; if($LASTEXITCODE){exit $LASTEXITCODE}; dotnet publish (Get-Proj '.\BRMMupdater') -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o $dist; if($LASTEXITCODE){exit $LASTEXITCODE}; Get-ChildItem $dist -Filter *.pdb -Recurse | Remove-Item -Force; dotnet run --project (Get-Proj '.\BRMMInstaller') -c Release"
 ```
@@ -57,7 +65,46 @@ powershell -NoProfile -Command "$ErrorActionPreference='Stop'; function Get-Proj
 powershell -NoProfile -Command "$ErrorActionPreference='Stop'; function Get-Proj($d){ $p=@(Get-ChildItem $d -Recurse -Filter *.csproj | Where-Object { $_.Name -notmatch 'Test' }); if($p.Count -ne 1){ Write-Host ('Multiple or zero .csproj files in ' + $d + ':'); $p.FullName; exit 1 }; $p[0].FullName }; $dist=Join-Path $PWD 'dist-linux'; if(Test-Path $dist){ Remove-Item $dist -Recurse -Force }; New-Item -ItemType Directory $dist | Out-Null; dotnet build (Get-Proj '.\BRMM_Core') -c Release; if($LASTEXITCODE){exit $LASTEXITCODE}; dotnet publish (Get-Proj '.\BRMM_EXPER') -c Release -r linux-x64 --self-contained true -p:DebugType=None -o $dist; if($LASTEXITCODE){exit $LASTEXITCODE}; dotnet publish (Get-Proj '.\BRMMupdater') -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o $dist; if($LASTEXITCODE){exit $LASTEXITCODE}; Get-ChildItem $dist -Filter *.pdb -Recurse | Remove-Item -Force; dotnet run --project (Get-Proj '.\BRMMInstaller') -c Release -- --deb"
 ```
 
-### On Linux (`bash` in `Src/`)
+### On Linux / macOS (`bash` in `Src/`)
+
+#### All OSes Portable Builds (`bash`)
+
+Run this from `Src/` to build `BRMM_Core` and publish portable `.zip` / `.tar.gz` archives for all OSes (`win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`) into `Src/publish/`:
+
+```bash
+set -e
+
+get_proj() { find "$1" -name '*.csproj' ! -name '*Test*' | head -n 1; }
+
+CORE_PROJ="$(get_proj ./BRMM_Core)"
+EXPER_PROJ="$(get_proj ./BRMM_EXPER)"
+UPDATER_PROJ="$(get_proj ./BRMMupdater)"
+
+rm -rf publish
+mkdir -p publish
+
+dotnet build "$CORE_PROJ" -c Release
+
+for RID in win-x64 win-arm64 linux-x64 linux-arm64 osx-x64 osx-arm64; do
+    OUT="publish/$RID"
+    mkdir -p "$OUT"
+    dotnet publish "$EXPER_PROJ" -c Release -r "$RID" --self-contained true -p:DebugType=None -o "$OUT"
+    dotnet publish "$UPDATER_PROJ" -c Release -r "$RID" --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o "$OUT"
+    find "$OUT" -name '*.pdb' -delete
+
+    if command -v zip >/dev/null 2>&1; then
+        (cd "$OUT" && zip -qr "../BRMM-${RID}.zip" .)
+    elif command -v python3 >/dev/null 2>&1; then
+        python3 -c "import shutil; shutil.make_archive('publish/BRMM-${RID}', 'zip', '$OUT')"
+    fi
+
+    if [[ "$RID" == linux-* || "$RID" == osx-* ]]; then
+        tar -czf "publish/BRMM-${RID}.tar.gz" -C "$OUT" .
+    fi
+done
+```
+
+#### Linux `.deb` Package (`bash`)
 
 Run this script from `Src/` to build `BRMM_Core`, publish `BRMM_EXPER` + `BRMMupdater` for `linux-x64`, and package `installer_out/brmm_<version>_amd64.deb` using `dpkg-deb`:
 

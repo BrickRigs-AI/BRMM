@@ -24,7 +24,7 @@
         </Style>
 
         <Style Selector="Button.HomeActionBtn">
-            <Setter Property="Background" Value="#25252B"/>
+            <Setter Property="Background" Value="#F5961A"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="CornerRadius" Value="9"/>
             <Setter Property="Padding" Value="14,7"/>
@@ -34,7 +34,7 @@
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
         <Style Selector="Button.HomeActionBtn:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#32323B"/>
+            <Setter Property="Background" Value="#E0840F"/>
         </Style>
 
         <Style Selector="Button.NewsNavBtn">
