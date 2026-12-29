@@ -18,6 +18,7 @@ using Avalonia.Media.Immutable;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using BRMM_Core;
+using BRMM_EXPER.Functions;
 using BRMM_EXPER.Views;
 using CoreModpack = BRMM_Core.Modpack;
 
@@ -26,6 +27,7 @@ namespace BRMM_EXPER.Models.Pages
     public partial class Modpack_page : ContentPage
     {
         private const string BannerApiBaseUrl = "https://exp.brmm.ovh/api/banner";
+        private const string CustomVersionOption = "Custom...";
         private const int MaxImageBytes = 5 * 1024 * 1024;
         private const int IconDecodeWidth = 192;
         private const int RowIconDecodeWidth = 96;
@@ -51,11 +53,6 @@ namespace BRMM_EXPER.Models.Pages
         private static readonly ImmutableSolidColorBrush InactiveTabBorder = new(0x00000000);
         private static readonly ImmutableSolidColorBrush InactiveTabFg = new(0xFF9CA3AF);
 
-        private static readonly ImmutableSolidColorBrush DllOnDotBrush = new(0xFF4ADE80);
-        private static readonly ImmutableSolidColorBrush DllOffDotBrush = new(0xFF71717A);
-        private static readonly ImmutableSolidColorBrush DllOnFgBrush = new(0xFF86EFAC);
-        private static readonly ImmutableSolidColorBrush DllOffFgBrush = new(0xFF9CA3AF);
-
         private readonly BatchObservableCollection<ModpackModRow> _visibleModRows = new();
         private readonly BatchObservableCollection<OnlineModPickRow> _visibleCatalogRows = new();
         private readonly List<ModpackModRow> _modRowScratch = new();
@@ -68,7 +65,12 @@ namespace BRMM_EXPER.Models.Pages
         private string? _savedModpackName;
         private Dictionary<string, ModCard_v> _catalogById = new(StringComparer.OrdinalIgnoreCase);
         private List<ModCard_v> _catalogMods = new();
+        private List<string> _gameVersions = new();
+        private bool _versionsFetchStarted;
+        private bool _isPopulatingVersions;
+        private bool _isVersionEdited;
         private bool _confirmingDelete;
+        private bool _suppressVersionSelectionChanged;
 
         // Pending DLL confirmation state
         private enum PendingDllActionType { None, EnableLoaderOnly, AddLocalFiles, AddCatalogMod, EnableExistingRow }
@@ -104,6 +106,13 @@ namespace BRMM_EXPER.Models.Pages
             SaveChangesButton.Click += (_, _) => SaveDetails();
             DeleteButton.Click += (_, _) => HandleDeleteClick();
             ExportButton.Click += async (_, _) => await ExportModpackAsync();
+
+            VersionComboBox.SelectionChanged += OnVersionComboSelectionChanged;
+            CustomVersionTextBox.TextChanged += (_, _) =>
+            {
+                if (!_isPopulatingVersions)
+                    _isVersionEdited = true;
+            };
 
             ChangeBannerButton.Click += async (_, _) => await PickBannerAsync();
             DetailsChangeBannerButton.Click += async (_, _) => await PickBannerAsync();
@@ -173,7 +182,7 @@ namespace BRMM_EXPER.Models.Pages
             ClearRowIconCache();
         }
 
-        /// <summary>Supplies the online mod catalog so mod names, descriptions, tags, and icons resolve.</summary>
+        /// <summary>Supplies the online mod catalog so mod names, descriptions, tags, versions, and icons resolve.</summary>
         public void SetAvailableMods(IReadOnlyList<ModCard_v>? globalMods)
         {
             _catalogMods = globalMods is null
@@ -186,8 +195,26 @@ namespace BRMM_EXPER.Models.Pages
                 .GroupBy(m => m.Identifier!, StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(g => g.Key, g => g.Last(), StringComparer.OrdinalIgnoreCase);
 
-            if (_modpack is not null && IsVisible)
+            if (_modpack is not null)
                 RefreshModsList();
+        }
+
+        /// <summary>Supplies supported game versions for the modpack version picker.</summary>
+        public void SetGameVersions(IEnumerable<string>? versions)
+        {
+            _gameVersions = (versions ?? Array.Empty<string>())
+                .Where(v => !string.IsNullOrWhiteSpace(v))
+                .Select(v => v.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            if (_modpack is not null)
+            {
+                string targetVersion = _isVersionEdited
+                    ? ResolveEditedVersion()
+                    : (_modpack.Version ?? string.Empty);
+                PopulateVersionSelector(targetVersion);
+            }
         }
 
         /// <summary>Opens this page for a specific local modpack.</summary>
@@ -203,13 +230,98 @@ namespace BRMM_EXPER.Models.Pages
             ResetDeleteConfirmation();
             SelectTab(showMods: true);
 
+            _isVersionEdited = false;
             NameTextBox.Text = pack.Name ?? string.Empty;
             DescriptionTextBox.Text = pack.Description ?? string.Empty;
+            PopulateVersionSelector(pack.Version);
+
+            if (_gameVersions.Count == 0 && !_versionsFetchStarted)
+                _ = EnsureGameVersionsLoadedAsync();
 
             UpdateHeaderTexts();
             UpdateDllLoaderVisuals();
             LoadArtwork();
             RefreshModsList();
+        }
+
+        private async Task EnsureGameVersionsLoadedAsync()
+        {
+            _versionsFetchStarted = true;
+            try
+            {
+                using var coreClient = new BrmmCoreClient(SharedIconHttp);
+                BrmmAdditionalInfo info = await coreClient.GetAdditionalInfoModelAsync();
+                if (info.Versions is { Length: > 0 })
+                {
+                    await Dispatcher.UIThread.InvokeAsync(() => SetGameVersions(info.Versions));
+                }
+            }
+            catch
+            {
+                // Offline / unreachable; custom version input remains available
+            }
+        }
+
+        private void PopulateVersionSelector(string? currentVersion)
+        {
+            _isPopulatingVersions = true;
+            try
+            {
+                var options = new List<string>(_gameVersions);
+                if (!options.Contains(CustomVersionOption, StringComparer.OrdinalIgnoreCase))
+                    options.Add(CustomVersionOption);
+
+                VersionComboBox.ItemsSource = options;
+
+                string trimmed = currentVersion?.Trim() ?? string.Empty;
+                int matchIndex = string.IsNullOrEmpty(trimmed)
+                    ? -1
+                    : options.FindIndex(v => !string.Equals(v, CustomVersionOption, StringComparison.OrdinalIgnoreCase) &&
+                                             string.Equals(v, trimmed, StringComparison.OrdinalIgnoreCase));
+
+                if (matchIndex >= 0)
+                {
+                    VersionComboBox.SelectedIndex = matchIndex;
+                    CustomVersionTextBox.IsVisible = false;
+                    CustomVersionTextBox.Text = string.Empty;
+                }
+                else
+                {
+                    VersionComboBox.SelectedIndex = options.Count - 1; // Custom...
+                    CustomVersionTextBox.IsVisible = true;
+                    CustomVersionTextBox.Text = trimmed;
+                }
+            }
+            finally
+            {
+                _isPopulatingVersions = false;
+            }
+        }
+
+        private void OnVersionComboSelectionChanged(object? sender, SelectionChangedEventArgs e)
+        {
+            if (_isPopulatingVersions)
+                return;
+
+            _isVersionEdited = true;
+
+            bool isCustom = VersionComboBox.SelectedItem is string selected &&
+                            string.Equals(selected, CustomVersionOption, StringComparison.OrdinalIgnoreCase);
+
+            CustomVersionTextBox.IsVisible = isCustom;
+            if (isCustom)
+                CustomVersionTextBox.Focus();
+        }
+
+        private string ResolveEditedVersion()
+        {
+            if (VersionComboBox.SelectedItem is string selected &&
+                !string.Equals(selected, CustomVersionOption, StringComparison.OrdinalIgnoreCase))
+            {
+                return selected.Trim();
+            }
+
+            return CustomVersionTextBox.Text?.Trim() ?? string.Empty;
         }
 
         private void UpdateHeaderTexts()
@@ -219,6 +331,13 @@ namespace BRMM_EXPER.Models.Pages
             string name = string.IsNullOrWhiteSpace(_modpack.Name) ? "Unnamed Modpack" : _modpack.Name;
             HeaderTitleText.Text = name;
             HeaderAuthorText.Text = string.IsNullOrWhiteSpace(_modpack.Author) ? "by Unknown" : $"by {_modpack.Author}";
+
+            string version = _modpack.Version?.Trim() ?? string.Empty;
+            bool hasVersion = version.Length > 0;
+            HeaderVersionText.Text = hasVersion ? $"Version: {version}" : string.Empty;
+            HeaderVersionText.IsVisible = hasVersion;
+            HeaderVersionDot.IsVisible = hasVersion;
+
             HeaderLastPlayedText.Text = $"Last played: {FormatLastPlayed(_modpack.LastPlayed)}";
             IconFallbackText.Text = GetInitials(name);
         }
@@ -607,7 +726,10 @@ namespace BRMM_EXPER.Models.Pages
             try
             {
                 string? oldName = _savedModpackName;
+                string newVersion = ResolveEditedVersion();
+
                 _modpack.Name = newName;
+                _modpack.Version = newVersion;
                 _modpack.Description = DescriptionTextBox.Text?.Trim() ?? string.Empty;
 
                 BrmmCoreStorage.SaveModpack(MainWindow.ApplicationDirectory, _modpack);
@@ -619,10 +741,11 @@ namespace BRMM_EXPER.Models.Pages
                 }
 
                 _savedModpackName = newName;
+                _isVersionEdited = false;
                 UpdateHeaderTexts();
                 ModpackUpdated?.Invoke(this, _modpack);
 
-                DevLog.Success($"Saved changes for modpack '{newName}'.");
+                DevLog.Success($"Saved changes for modpack '{newName}' (Version='{newVersion}').");
                 ShowStatus("Saved modpack changes.", isError: false);
             }
             catch (Exception ex)
@@ -761,7 +884,133 @@ namespace BRMM_EXPER.Models.Pages
             }
         }
 
-        // ---- Mods Management (Local, Online, Enable/Disable, Remove) ----
+        // ---- Mods Management (Local, Online, Versions, Enable/Disable, Remove) ----
+
+        private static string? ResolveCurrentUserId()
+        {
+            try
+            {
+                return new ConfigManager().ReloadConfig()?.User?.Id;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private static bool CanAccessPrivateVersion(ModCard_v mod, string? currentUserId)
+        {
+            if (string.IsNullOrWhiteSpace(currentUserId))
+                return false;
+
+            string userId = currentUserId.Trim();
+
+            if (!string.IsNullOrWhiteSpace(mod.Owner?.Id) &&
+                string.Equals(mod.Owner.Id.Trim(), userId, StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            if (mod.Members?.Any(m => m is not null && !string.IsNullOrWhiteSpace(m.Id) &&
+                string.Equals(m.Id.Trim(), userId, StringComparison.OrdinalIgnoreCase)) == true)
+                return true;
+
+            if (mod.BetaTesters?.Any(t => t is not null && !string.IsNullOrWhiteSpace(t.Id) &&
+                string.Equals(t.Id.Trim(), userId, StringComparison.OrdinalIgnoreCase)) == true)
+                return true;
+
+            return false;
+        }
+
+        private static (List<ModpackModVersionOption> Options, ModpackModVersionOption Selected) BuildModVersionOptions(
+            ModpackMod item,
+            ModCard_v? catalogMatch,
+            bool isLocal,
+            string? currentUserId)
+        {
+            if (isLocal)
+            {
+                string extLabel = GetLocalModExtensionLabel(item.Modid);
+                var localOption = new ModpackModVersionOption(
+                    type: 0,
+                    versionId: null,
+                    modVersion: item.ModVersion,
+                    updatedAt: item.UpdatedAt,
+                    displayText: "Local",
+                    subtitleText: extLabel,
+                    isLatestForType: true);
+
+                return (new List<ModpackModVersionOption> { localOption }, localOption);
+            }
+
+            if (catalogMatch?.Versions is { Length: > 0 } rawVersions)
+            {
+                bool allowPrivate = CanAccessPrivateVersion(catalogMatch, currentUserId);
+
+                var accessible = rawVersions
+                    .Where(v => v is not null &&
+                                (v.Type != 2 ||
+                                 allowPrivate ||
+                                 item.Version == 2 ||
+                                 (item.VersionId.HasValue && v.Id == item.VersionId.Value)))
+                    .OrderBy(v => v.Type == 2 ? 1 : 0)
+                    .ThenByDescending(v => v.UpdatedAt ?? DateTime.MinValue)
+                    .ThenByDescending(v => v.ModVersion)
+                    .ThenByDescending(v => v.Id)
+                    .ToList();
+
+                if (accessible.Count > 0)
+                {
+                    var latestIdByType = new Dictionary<int, int>();
+                    foreach (ModVersionInfo v in accessible)
+                    {
+                        if (!latestIdByType.ContainsKey(v.Type))
+                            latestIdByType[v.Type] = v.Id;
+                    }
+
+                    var options = accessible
+                        .Select(v => ModpackModVersionOption.FromVersionInfo(
+                            v,
+                            isLatestForType: latestIdByType.TryGetValue(v.Type, out int latestId) && v.Id == latestId))
+                        .ToList();
+
+                    ModpackModVersionOption? selected = null;
+                    if (item.VersionId is > 0)
+                    {
+                        selected = options.FirstOrDefault(o => o.VersionId == item.VersionId.Value);
+                    }
+
+                    selected ??= options
+                        .Where(o => o.Type == item.Version)
+                        .OrderByDescending(o => item.ModVersion > 0 && o.ModVersion == item.ModVersion ? 1 : 0)
+                        .FirstOrDefault();
+
+                    selected ??= options[0];
+                    return (options, selected);
+                }
+            }
+
+            int fallbackModVer = catalogMatch?.ModVersion > 0 ? catalogMatch.ModVersion : item.ModVersion;
+            string typeLabel = item.Version == 2 ? "Private" : "Public";
+            string verSub = fallbackModVer > 0 ? $"v{fallbackModVer}" : string.Empty;
+            var fallback = new ModpackModVersionOption(
+                type: item.Version,
+                versionId: item.VersionId,
+                modVersion: fallbackModVer,
+                updatedAt: item.UpdatedAt,
+                displayText: typeLabel,
+                subtitleText: verSub,
+                isLatestForType: true);
+
+            return (new List<ModpackModVersionOption> { fallback }, fallback);
+        }
+
+        private static string GetLocalModExtensionLabel(string modId)
+        {
+            string modsDir = Path.Combine(MainWindow.ApplicationDirectory, "Mods");
+            if (File.Exists(Path.Combine(modsDir, modId + ".dll"))) return ".dll archive";
+            if (File.Exists(Path.Combine(modsDir, modId + ".zip"))) return ".zip archive";
+            if (File.Exists(Path.Combine(modsDir, modId + ".pak"))) return ".pak archive";
+            return "Local archive";
+        }
 
         private void RefreshModsList()
         {
@@ -776,6 +1025,7 @@ namespace BRMM_EXPER.Models.Pages
 
             string? query = ModSearchBox.Text?.Trim();
             bool hasQuery = !string.IsNullOrEmpty(query);
+            string? currentUserId = ResolveCurrentUserId();
 
             int enabledCount = 0;
             _modRowScratch.Clear();
@@ -810,22 +1060,116 @@ namespace BRMM_EXPER.Models.Pages
                     ? $"{BannerApiBaseUrl}/{Uri.EscapeDataString(catalogMatch.PermamentUrl)}/icon_image.webp"
                     : null;
 
+                var (versionOptions, selectedVersion) = BuildModVersionOptions(item, catalogMatch, isLocal, currentUserId);
+
                 if (hasQuery &&
                     !displayName.Contains(query!, StringComparison.OrdinalIgnoreCase) &&
                     !description.Contains(query!, StringComparison.OrdinalIgnoreCase) &&
                     !tagsLine.Contains(query!, StringComparison.OrdinalIgnoreCase) &&
-                    !item.Modid.Contains(query!, StringComparison.OrdinalIgnoreCase))
+                    !item.Modid.Contains(query!, StringComparison.OrdinalIgnoreCase) &&
+                    !selectedVersion.DisplayText.Contains(query!, StringComparison.OrdinalIgnoreCase))
                 {
                     continue;
                 }
 
-                _modRowScratch.Add(new ModpackModRow(item, displayName, description, tagsLine, iconUrl));
+                _modRowScratch.Add(new ModpackModRow(item, displayName, description, tagsLine, iconUrl, versionOptions, selectedVersion));
             }
 
             _visibleModRows.ReplaceAll(_modRowScratch);
             ModCountText.Text = $"{enabledCount} enabled / {_modpack.ModList.Count} total";
             ModsTabButton.Content = $"Mods ({_modpack.ModList.Count})";
             EmptyModsPanel.IsVisible = _visibleModRows.Count == 0;
+        }
+
+        private void OnVersionComboDataContextChanged(object? sender, EventArgs e)
+        {
+            if (sender is not ComboBox cb)
+                return;
+
+            _suppressVersionSelectionChanged = true;
+            try
+            {
+                if (cb.DataContext is ModpackModRow row && row.HasMultipleVersions)
+                {
+                    cb.ItemsSource = row.VersionOptions;
+                    cb.SelectedItem = row.SelectedVersion;
+                }
+                else
+                {
+                    cb.ItemsSource = null;
+                    cb.SelectedItem = null;
+                }
+            }
+            finally
+            {
+                _suppressVersionSelectionChanged = false;
+            }
+        }
+
+        private void OnModVersionSelectionChanged(object? sender, SelectionChangedEventArgs e)
+        {
+            if (_suppressVersionSelectionChanged || _modpack is null)
+                return;
+
+            if (sender is not ComboBox cb || cb.DataContext is not ModpackModRow row)
+                return;
+
+            if (cb.SelectedItem is not ModpackModVersionOption selected)
+                return;
+
+            if (ReferenceEquals(selected, row.SelectedVersion))
+                return;
+
+            ApplyModVersionChange(row, selected, cb);
+        }
+
+        private void ApplyModVersionChange(ModpackModRow row, ModpackModVersionOption selected, ComboBox cb)
+        {
+            if (_modpack is null)
+                return;
+
+            int prevVersion = row.Model.Version;
+            int? prevVersionId = row.Model.VersionId;
+            int prevModVersion = row.Model.ModVersion;
+            DateTime? prevUpdatedAt = row.Model.UpdatedAt;
+            bool prevPin = row.Model.PinVersionId;
+
+            try
+            {
+                row.Model.Version = selected.Type;
+                row.Model.VersionId = selected.VersionId;
+                row.Model.ModVersion = selected.ModVersion;
+                row.Model.UpdatedAt = selected.UpdatedAt;
+                row.Model.PinVersionId = !selected.IsLatestForType && selected.VersionId is > 0;
+
+                BrmmCoreStorage.SaveModpack(MainWindow.ApplicationDirectory, _modpack);
+                row.SelectedVersion = selected;
+                ModpackUpdated?.Invoke(this, _modpack);
+
+                DevLog.Info($"Changed version of '{row.DisplayName}' in '{_modpack.Name}' to '{selected.DisplayText}' (Type={selected.Type}, VersionId={selected.VersionId}, Pin={row.Model.PinVersionId}).");
+                ShowStatus($"Changed '{row.DisplayName}' to version '{selected.DisplayText}'.", isError: false);
+            }
+            catch (Exception ex)
+            {
+                row.Model.Version = prevVersion;
+                row.Model.VersionId = prevVersionId;
+                row.Model.ModVersion = prevModVersion;
+                row.Model.UpdatedAt = prevUpdatedAt;
+                row.Model.PinVersionId = prevPin;
+
+                _suppressVersionSelectionChanged = true;
+                try
+                {
+                    cb.SelectedItem = row.SelectedVersion;
+                }
+                finally
+                {
+                    _suppressVersionSelectionChanged = false;
+                }
+
+                DevLog.Error(ex, $"Failed changing version for '{row.ModId}'");
+                ShowStatus($"Failed to change version: {ex.Message}", isError: true);
+            }
         }
 
         private void OnModEnableCheckBoxClick(object? sender, RoutedEventArgs e)
@@ -1323,11 +1667,115 @@ namespace BRMM_EXPER.Models.Pages
         string Initials { get; }
     }
 
+    public sealed class ModpackModVersionOption
+    {
+        public ModpackModVersionOption(
+            int type,
+            int? versionId,
+            int modVersion,
+            DateTime? updatedAt,
+            string displayText,
+            string subtitleText,
+            bool isLatestForType)
+        {
+            Type = type;
+            VersionId = versionId;
+            ModVersion = modVersion;
+            UpdatedAt = updatedAt;
+            DisplayText = displayText;
+            SubtitleText = subtitleText;
+            IsLatestForType = isLatestForType;
+        }
+
+        public int Type { get; }
+        public int? VersionId { get; }
+        public int ModVersion { get; }
+        public DateTime? UpdatedAt { get; }
+        public string DisplayText { get; }
+        public string SubtitleText { get; }
+        public bool IsLatestForType { get; }
+
+        public static ModpackModVersionOption FromVersionInfo(ModVersionInfo info, bool isLatestForType)
+        {
+            string typeText = info.Type == 2 ? "private" : "public";
+            string versionName = string.IsNullOrWhiteSpace(info.Name)
+                ? (info.Type == 2 ? $"Private Version {info.Id}" : $"Public Version {info.Id}")
+                : info.Name;
+
+            string verPrefix = info.ModVersion > 0 ? $"v{info.ModVersion} • " : string.Empty;
+            string? ago = FormatRelativeTime(info.UpdatedAt);
+            string subtitle = ago is null
+                ? $"{verPrefix}{typeText}"
+                : $"{verPrefix}{typeText} • {ago}";
+
+            return new ModpackModVersionOption(
+                type: info.Type,
+                versionId: info.Id > 0 ? info.Id : null,
+                modVersion: info.ModVersion,
+                updatedAt: info.UpdatedAt,
+                displayText: versionName,
+                subtitleText: subtitle,
+                isLatestForType: isLatestForType);
+        }
+
+        private static string? FormatRelativeTime(DateTime? updatedAt)
+        {
+            if (!updatedAt.HasValue || updatedAt.Value == default || updatedAt.Value == DateTime.MinValue)
+                return null;
+
+            DateTime utc = updatedAt.Value.Kind == DateTimeKind.Unspecified
+                ? DateTime.SpecifyKind(updatedAt.Value, DateTimeKind.Utc)
+                : updatedAt.Value.ToUniversalTime();
+
+            TimeSpan diff = DateTime.UtcNow - utc;
+            if (diff < TimeSpan.Zero)
+                diff = TimeSpan.Zero;
+
+            if (diff.TotalSeconds < 60)
+                return "just now";
+            if (diff.TotalMinutes < 60)
+            {
+                int mins = (int)diff.TotalMinutes;
+                return mins == 1 ? "1 min ago" : $"{mins} mins ago";
+            }
+            if (diff.TotalHours < 24)
+            {
+                int hours = (int)diff.TotalHours;
+                return hours == 1 ? "1h ago" : $"{hours}h ago";
+            }
+            if (diff.TotalDays < 30)
+            {
+                int days = (int)diff.TotalDays;
+                return days == 1 ? "1d ago" : $"{days}d ago";
+            }
+            if (diff.TotalDays < 365)
+            {
+                int months = Math.Max(1, (int)(diff.TotalDays / 30));
+                return months == 1 ? "1 mo ago" : $"{months} mo ago";
+            }
+
+            int years = Math.Max(1, (int)(diff.TotalDays / 365));
+            return years == 1 ? "1 yr ago" : $"{years} yr ago";
+        }
+
+        public override string ToString() =>
+            string.IsNullOrWhiteSpace(SubtitleText) ? DisplayText : $"{DisplayText} ({SubtitleText})";
+    }
+
     public sealed class ModpackModRow : IModIconRow, INotifyPropertyChanged
     {
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        public ModpackModRow(ModpackMod model, string displayName, string description, string tagsLine, string? iconUrl)
+        private ModpackModVersionOption _selectedVersion;
+
+        public ModpackModRow(
+            ModpackMod model,
+            string displayName,
+            string description,
+            string tagsLine,
+            string? iconUrl,
+            IReadOnlyList<ModpackModVersionOption> versionOptions,
+            ModpackModVersionOption selectedVersion)
         {
             Model = model;
             DisplayName = displayName;
@@ -1335,6 +1783,8 @@ namespace BRMM_EXPER.Models.Pages
             TagsLine = tagsLine;
             IconUrl = iconUrl;
             Initials = Modpack_page.GetInitials(displayName);
+            VersionOptions = versionOptions;
+            _selectedVersion = selectedVersion;
         }
 
         public ModpackMod Model { get; }
@@ -1344,6 +1794,30 @@ namespace BRMM_EXPER.Models.Pages
         public string TagsLine { get; }
         public string? IconUrl { get; }
         public string Initials { get; }
+
+        public IReadOnlyList<ModpackModVersionOption> VersionOptions { get; }
+        public bool HasMultipleVersions => VersionOptions.Count > 1;
+        public bool HasSingleVersion => VersionOptions.Count <= 1;
+
+        public ModpackModVersionOption SelectedVersion
+        {
+            get => _selectedVersion;
+            set
+            {
+                if (ReferenceEquals(_selectedVersion, value))
+                    return;
+
+                _selectedVersion = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectedVersion)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CurrentVersionDisplay)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CurrentVersionSubtitle)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HasVersionSubtitle)));
+            }
+        }
+
+        public string CurrentVersionDisplay => _selectedVersion.DisplayText;
+        public string CurrentVersionSubtitle => _selectedVersion.SubtitleText;
+        public bool HasVersionSubtitle => !string.IsNullOrWhiteSpace(_selectedVersion.SubtitleText);
 
         public bool IsEnabled
         {
@@ -1376,8 +1850,8 @@ namespace BRMM_EXPER.Models.Pages
         public string Name => string.IsNullOrWhiteSpace(Mod.Name) ? (Mod.Identifier ?? "Unnamed") : Mod.Name;
         public string Description => string.IsNullOrWhiteSpace(Mod.Description) ? $"by {Mod.Owner?.Username ?? "Unknown"}" : Mod.Description;
         public string TagsLine => Mod.Tags is { Length: > 0 }
-    ? "# " + string.Join(" | ", Mod.Tags)
-    : $"# by {Mod.Owner?.Username ?? "Unknown"}";
+            ? "# " + string.Join(" | ", Mod.Tags)
+            : $"# by {Mod.Owner?.Username ?? "Unknown"}";
         public bool CanAdd => !IsAlreadyAdded;
         public string ButtonText => IsAlreadyAdded ? "Added" : "Add";
     }

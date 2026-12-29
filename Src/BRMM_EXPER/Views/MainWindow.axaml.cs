@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using BRMM_Core;
@@ -13,14 +14,250 @@ using BRMM_EXPER.Models.SubPage;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Net.Http;
 using System.Net.Http.Json;
+using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
 namespace BRMM_EXPER.Views;
+
+public enum StatusIndicatorKind
+{
+    Auto,
+    Download,
+    Play,
+    Login,
+    Logout,
+    Account,
+    Error
+}
+
+public enum StepVisualState
+{
+    Pending,
+    Active,
+    Done,
+    Error
+}
+
+public sealed class ModpackStepItem : INotifyPropertyChanged
+{
+    private static readonly IBrush PendingDotBrush = new ImmutableSolidColorBrush(0xFF52525B);
+    private static readonly IBrush ActiveDotBrush = new ImmutableSolidColorBrush(0xFFF5961A);
+    private static readonly IBrush DoneDotBrush = new ImmutableSolidColorBrush(0xFF22C55E);
+    private static readonly IBrush ErrorDotBrush = new ImmutableSolidColorBrush(0xFFEF4444);
+
+    private static readonly IBrush PendingTextBrush = new ImmutableSolidColorBrush(0xFF9CA3AF);
+    private static readonly IBrush ActiveTextBrush = new ImmutableSolidColorBrush(0xFFFFFFFF);
+    private static readonly IBrush DoneTextBrush = new ImmutableSolidColorBrush(0xFFD4D4D8);
+    private static readonly IBrush ErrorTextBrush = new ImmutableSolidColorBrush(0xFFFCA5A5);
+
+    private StepVisualState _state = StepVisualState.Pending;
+    private string _detailText = "Waiting";
+    private bool _isVisible = true;
+
+    public ModpackStepItem(string title, bool isVisible = true)
+    {
+        Title = title;
+        _isVisible = isVisible;
+    }
+
+    public string Title { get; }
+
+    public bool IsVisible
+    {
+        get => _isVisible;
+        set
+        {
+            if (_isVisible == value) return;
+            _isVisible = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public StepVisualState State
+    {
+        get => _state;
+        set
+        {
+            if (_state == value) return;
+            _state = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(StatusBrush));
+            OnPropertyChanged(nameof(TitleBrush));
+            OnPropertyChanged(nameof(TitleWeight));
+        }
+    }
+
+    public string DetailText
+    {
+        get => _detailText;
+        set
+        {
+            if (_detailText == value) return;
+            _detailText = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public IBrush StatusBrush => _state switch
+    {
+        StepVisualState.Active => ActiveDotBrush,
+        StepVisualState.Done => DoneDotBrush,
+        StepVisualState.Error => ErrorDotBrush,
+        _ => PendingDotBrush
+    };
+
+    public IBrush TitleBrush => _state switch
+    {
+        StepVisualState.Active => ActiveTextBrush,
+        StepVisualState.Done => DoneTextBrush,
+        StepVisualState.Error => ErrorTextBrush,
+        _ => PendingTextBrush
+    };
+
+    public FontWeight TitleWeight => _state == StepVisualState.Active ? FontWeight.Bold : FontWeight.SemiBold;
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    private void OnPropertyChanged([CallerMemberName] string? name = null) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+}
+
+public sealed class ModpackProgressItem : INotifyPropertyChanged
+{
+    private static readonly IBrush DefaultTitleBrush = new ImmutableSolidColorBrush(0xFFFFFFFF);
+    private static readonly IBrush MutedTitleBrush = new ImmutableSolidColorBrush(0xFF71717A);
+
+    private static readonly IBrush ActiveProgressBrush = new ImmutableSolidColorBrush(0xFFF5961A);
+    private static readonly IBrush MutedProgressBrush = new ImmutableSolidColorBrush(0xFF3F3F46);
+    private static readonly IBrush ErrorProgressBrush = new ImmutableSolidColorBrush(0xFFEF4444);
+
+    private static readonly IBrush NeutralBg = new ImmutableSolidColorBrush(0xFF17171F);
+    private static readonly IBrush NeutralFg = new ImmutableSolidColorBrush(0xFF9CA3AF);
+    private static readonly IBrush MutedBg = new ImmutableSolidColorBrush(0xFF17171F);
+    private static readonly IBrush MutedFg = new ImmutableSolidColorBrush(0xFF71717A);
+    private static readonly IBrush ActiveBg = new ImmutableSolidColorBrush(0x33F5961A);
+    private static readonly IBrush ActiveFg = new ImmutableSolidColorBrush(0xFFF5961A);
+    private static readonly IBrush DoneBg = new ImmutableSolidColorBrush(0xFF14291E);
+    private static readonly IBrush DoneFg = new ImmutableSolidColorBrush(0xFF86EFAC);
+    private static readonly IBrush ErrorBg = new ImmutableSolidColorBrush(0xFF2B1418);
+    private static readonly IBrush ErrorFg = new ImmutableSolidColorBrush(0xFFFCA5A5);
+
+    public enum BadgeTone { Neutral, Active, Muted, Done, Error }
+
+    private string _statusText;
+    private BadgeTone _tone;
+    private bool _isIndeterminate;
+    private int _progressPercent;
+
+    public ModpackProgressItem(string modId, string displayName, string initialStatus, BadgeTone tone = BadgeTone.Neutral)
+    {
+        ModId = modId;
+        DisplayName = displayName;
+        _statusText = initialStatus;
+        _tone = tone;
+    }
+
+    public string ModId { get; }
+    public string DisplayName { get; }
+
+    public string StatusText
+    {
+        get => _statusText;
+        private set
+        {
+            if (_statusText == value) return;
+            _statusText = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool IsIndeterminate
+    {
+        get => _isIndeterminate;
+        private set
+        {
+            if (_isIndeterminate == value) return;
+            _isIndeterminate = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public int ProgressPercent
+    {
+        get => _progressPercent;
+        private set
+        {
+            if (_progressPercent == value) return;
+            _progressPercent = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public IBrush TitleForeground =>
+        _tone is BadgeTone.Muted or BadgeTone.Done || string.Equals(_statusText, "Disabled", StringComparison.Ordinal)
+            ? MutedTitleBrush
+            : DefaultTitleBrush;
+
+    public IBrush ProgressForeground => _tone switch
+    {
+        BadgeTone.Muted or BadgeTone.Done => MutedProgressBrush,
+        BadgeTone.Error => ErrorProgressBrush,
+        _ => ActiveProgressBrush
+    };
+
+    public IBrush BadgeBackground => _tone switch
+    {
+        BadgeTone.Active => ActiveBg,
+        BadgeTone.Muted => MutedBg,
+        BadgeTone.Done => DoneBg,
+        BadgeTone.Error => ErrorBg,
+        _ => NeutralBg
+    };
+
+    public IBrush StatusForeground => _tone switch
+    {
+        BadgeTone.Active => ActiveFg,
+        BadgeTone.Muted => MutedFg,
+        BadgeTone.Done => DoneFg,
+        BadgeTone.Error => ErrorFg,
+        _ => NeutralFg
+    };
+
+    public void SetState(string statusText, BadgeTone tone, int progressPercent = 0, bool isIndeterminate = false)
+    {
+        bool wasMuted = _tone is BadgeTone.Muted or BadgeTone.Done || string.Equals(_statusText, "Disabled", StringComparison.Ordinal);
+
+        StatusText = statusText;
+        if (_tone != tone)
+        {
+            _tone = tone;
+            OnPropertyChanged(nameof(BadgeBackground));
+            OnPropertyChanged(nameof(StatusForeground));
+            OnPropertyChanged(nameof(ProgressForeground));
+        }
+
+        bool isMutedNow = _tone is BadgeTone.Muted or BadgeTone.Done || string.Equals(_statusText, "Disabled", StringComparison.Ordinal);
+        if (wasMuted != isMutedNow)
+            OnPropertyChanged(nameof(TitleForeground));
+
+        IsIndeterminate = isIndeterminate;
+        ProgressPercent = Math.Clamp(progressPercent, 0, 100);
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    private void OnPropertyChanged([CallerMemberName] string? name = null) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+}
 
 public partial class MainWindow : Window
 {
@@ -32,11 +269,32 @@ public partial class MainWindow : Window
     private const string PlayIconPath =
         "M8,17.18V6.82Q8,6.4 8.3,6.11Q8.6,5.82 9,5.82q0.13,0 0.26,0.04T9.53,5.97l8.15,5.18q0.23,0.15 0.34,0.38q0.11,0.23 0.11,0.48t-0.11,0.47t-0.34,0.38L9.53,18.02Q9.4,18.1 9.26,18.14Q9.13,18.18 9,18.18q-0.4,0-0.7-0.29T8,17.18ZM10,12Zm0,3.35L15.25,12L10,8.65v6.7Z";
 
+    private const string LoginIconPath =
+        "M12,21v-2h7V5h-7V3h7q0.82,0 1.41,0.59T21,5v14q0,0.82-0.59,1.41T19,21H12Zm-2-4l-1.38-1.45L11.17,13H3v-2h8.17L8.62,8.45L10,7l5,5l-5,5Z";
+
+    private const string LogoutIconPath =
+        "M5,21q-0.82,0-1.41-0.59T3,19V5q0-0.82 0.59-1.41T5,3h7v2H5v14h7v2H5Zm11-4l-1.38-1.45L17.17,13H9v-2h8.17l-2.55-2.55L16,7l5,5l-5,5Z";
+
+    private const string AccountIconPath =
+        "M12,12q-1.65,0-2.82-1.18T8,8q0-1.65 1.18-2.82T12,4q1.65,0 2.82,1.18T16,8q0,1.65-1.18,2.82T12,12Zm-8,8v-2.8q0-0.85 0.44-1.56t1.16-1.09q1.55-0.78 3.15-1.16T12,13q1.65,0 3.25,0.39t3.15,1.16q0.72,0.38 1.16,1.09t0.44,1.56V20H4Zm2-2h12v-0.8q0-0.28-0.14-0.5t-0.36-0.35q-1.35-0.67-2.72-1.01T12,15q-1.4,0-2.78,0.34T6.5,16.35q-0.22,0.13-0.36,0.35T6,17.2V18Z";
+
+    private const string ErrorIconPath =
+        "M12,17q0.43,0 0.71-0.29T13,16q0-0.43-0.29-0.71T12,15q-0.43,0-0.71,0.29T11,16q0,0.43 0.29,0.71T12,17Zm-1-4h2V7h-2v6Zm1,9q-2.08,0-3.9-0.79t-3.18-2.14q-1.35-1.35-2.14-3.17T2,12q0-2.08 0.79-3.9t2.14-3.18q1.35-1.35 3.17-2.14T12,2q2.08,0 3.9,0.79t3.18,2.14q1.35,1.35 2.14,3.17T22,12q0,2.08-0.79,3.9t-2.14,3.18q-1.35,1.35-3.17,2.14T12,22Zm0-2q3.35,0 5.68-2.32T20,12q0-3.35-2.32-5.68T12,4Q8.65,4 6.32,6.32T4,12q0,3.35 2.32,5.68T12,20Z";
+
+    private static readonly Regex StageCounterRegex = new(@"\((\d+)/(\d+)\)\s*$", RegexOptions.Compiled);
+    private static readonly Regex SizeKbRegex = new(@"\((\d+)\s*KB\)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Cursor HandCursor = new(StandardCursorType.Hand);
+
     public static readonly string ApplicationDirectory = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "BRMM");
 
     private static Geometry? _downloadIconGeometry;
     private static Geometry? _playIconGeometry;
+    private static Geometry? _loginIconGeometry;
+    private static Geometry? _logoutIconGeometry;
+    private static Geometry? _accountIconGeometry;
+    private static Geometry? _errorIconGeometry;
+
     private static readonly HttpClient AuthHttpClient = CreateApiHttpClient();
     private readonly BrmmCoreClient _brmmCoreClient = new(CreateApiHttpClient());
     private readonly ConfigManager _configManager = new();
@@ -59,6 +317,19 @@ public partial class MainWindow : Window
     private CancellationTokenSource? _gameMonitorCts;
     private string _launchBaseText = "Launching Brick Rigs";
     private int _launchDotCount;
+
+    // Live modpack download/load dropdown state
+    private readonly ObservableCollection<ModpackStepItem> _progressSteps = new();
+    private readonly ObservableCollection<ModpackProgressItem> _progressMods = new();
+    private readonly Dictionary<string, ModpackProgressItem> _progressModsById = new(StringComparer.OrdinalIgnoreCase);
+    private ModpackStepItem? _stepCheckUpdates;
+    private ModpackStepItem? _stepDownloadMods;
+    private ModpackStepItem? _stepInstallBrickworks;
+    private ModpackStepItem? _stepLoadMods;
+    private ModpackStepItem? _stepLaunchGame;
+    private string? _activeDownloadingModId;
+    private bool _activeDownloadingIsUpdate;
+    private bool _hasModpackProgressData;
 
     public static event Action<BRMM_Config>? AuthStateChanged;
 
@@ -108,6 +379,10 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        PopupStepsList.ItemsSource = _progressSteps;
+        PopupModsList.ItemsSource = _progressMods;
+        CloseDownloadPopupButton.Click += (_, _) => SetDownloadPopupOpen(false);
+
         DevLog.Info($"MainWindow starting (AppDir='{ApplicationDirectory}', HomeVariant='{_selectedHomeVariant}').");
         SetupPage.mainWindow = this;
         SetupPage_f();
@@ -122,6 +397,26 @@ public partial class MainWindow : Window
 #endif
     }
 
+    private void OnDownloadIndicatorClick(object? sender, RoutedEventArgs e)
+    {
+        if (!_hasModpackProgressData)
+            return;
+
+        SetDownloadPopupOpen(!DownloadDetailsPopup.IsVisible);
+    }
+
+    private void OnDownloadDetailsBackdropPressed(object? sender, PointerPressedEventArgs e)
+    {
+        SetDownloadPopupOpen(false);
+    }
+
+    private void SetDownloadPopupOpen(bool open)
+    {
+        bool show = open && _hasModpackProgressData;
+        DownloadDetailsPopup.IsVisible = show;
+        DownloadDetailsBackdrop.IsVisible = show;
+    }
+
     private async Task CheckForAppUpdatesAsync()
     {
         try
@@ -134,11 +429,11 @@ public partial class MainWindow : Window
                 return;
 
             DevLog.Info($"Update available: {update.TagName} ({update.AssetName}).");
-            SetDownloadStatus($"Updating to {update.TagName}...", showIndicator: true);
+            SetDownloadStatus($"Updating to {update.TagName}...", showIndicator: true, indicator: StatusIndicatorKind.Download);
             await AppUpdater.DownloadAndApplyUpdateAsync(
                 update,
                 status => Dispatcher.UIThread.Post(() =>
-                    SetDownloadStatus(status, showIndicator: true)));
+                    SetDownloadStatus(status, showIndicator: true, indicator: StatusIndicatorKind.Download)));
         }
         catch (Exception ex)
         {
@@ -173,7 +468,7 @@ public partial class MainWindow : Window
                     out string error))
             {
                 DevLog.Warn($"Ignored brmm:// auth callback: {error}");
-                SetDownloadStatus($"Sign-in rejected: {error}", showIndicator: true);
+                SetDownloadStatus($"Sign-in rejected: {error}", showIndicator: true, indicator: StatusIndicatorKind.Error);
                 return;
             }
 
@@ -193,7 +488,7 @@ public partial class MainWindow : Window
                 return;
             }
 
-            SetDownloadStatus("Signing in...", showIndicator: true);
+            SetDownloadStatus("Signing in...", showIndicator: true, indicator: StatusIndicatorKind.Login);
 
             var cfg = _configManager.GetConfig() ?? _configManager.ReloadConfig() ?? new BRMM_Config();
             cfg.Token = finalToken;
@@ -230,7 +525,7 @@ public partial class MainWindow : Window
 
             string username = cfg.User?.Username ?? "BRMM Account";
             DevLog.Success($"Signed in via Quick Login as '{username}'.");
-            SetDownloadStatus($"Signed in as {username}", showIndicator: true);
+            SetDownloadStatus($"Signed in as {username}", showIndicator: true, indicator: StatusIndicatorKind.Account);
 
             await Task.Delay(2500);
             if (!_isLoadingModpack && !_isDownloadingModpack)
@@ -239,7 +534,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             DevLog.Error(ex, "Unexpected error handling brmm:// protocol callback");
-            SetDownloadStatus("Sign-in failed", showIndicator: true);
+            SetDownloadStatus("Sign-in failed", showIndicator: true, indicator: StatusIndicatorKind.Error);
         }
     }
 
@@ -573,25 +868,41 @@ public partial class MainWindow : Window
         ShowPage(previousPage, pushHistory: false);
     }
 
-    public void SetDownloadStatus(string status, int percent = -1, bool isLaunching = false, bool showIndicator = false)
+    public void SetDownloadStatus(
+        string status,
+        int percent = -1,
+        bool isLaunching = false,
+        bool showIndicator = false,
+        StatusIndicatorKind indicator = StatusIndicatorKind.Auto)
     {
         if (!isLaunching)
             StopLaunchAnimation();
 
         DownloadStatusText.Text = status;
 
+        StatusIndicatorKind resolvedKind = ResolveIndicatorKind(status, isLaunching, indicator);
+        DownloadIndicatorIcon.Data = GetIndicatorGeometry(resolvedKind);
+
         if (isLaunching)
         {
-            _playIconGeometry ??= Geometry.Parse(PlayIconPath);
-            DownloadIndicatorIcon.Data = _playIconGeometry;
             DownloadIndicator.IsVisible = true;
             DownloadProgressBar.IsVisible = true;
             DownloadProgressBar.IsIndeterminate = true;
+            if (_hasModpackProgressData)
+                PopupOverallStatusText.Text = status;
+            UpdateIndicatorClickability();
             return;
         }
 
-        _downloadIconGeometry ??= Geometry.Parse(DownloadIconPath);
-        DownloadIndicatorIcon.Data = _downloadIconGeometry;
+        if (percent == -2)
+        {
+            DownloadIndicator.IsVisible = true;
+            DownloadProgressBar.IsVisible = true;
+            DownloadProgressBar.IsIndeterminate = true;
+            UpdateIndicatorClickability();
+            return;
+        }
+
         DownloadProgressBar.IsIndeterminate = false;
 
         if (percent < 0)
@@ -599,6 +910,12 @@ public partial class MainWindow : Window
             DownloadIndicator.IsVisible = showIndicator;
             DownloadProgressBar.IsVisible = false;
             DownloadProgressBar.Value = 0;
+
+            if (_hasModpackProgressData && showIndicator)
+                PopupOverallStatusText.Text = status;
+
+            if (!showIndicator && !_isLoadingModpack && !_isPlayingGame)
+                ClearModpackProgressTracker();
         }
         else
         {
@@ -606,7 +923,73 @@ public partial class MainWindow : Window
             DownloadProgressBar.IsVisible = true;
             DownloadProgressBar.Value = Math.Clamp(percent, 0, 100);
         }
+
+        UpdateIndicatorClickability();
     }
+
+    private void UpdateIndicatorClickability()
+    {
+        bool canOpenDropdown = DownloadIndicator.IsVisible && _hasModpackProgressData;
+        DownloadDropdownChevron.IsVisible = canOpenDropdown;
+        DownloadIndicator.Cursor = canOpenDropdown ? HandCursor : Cursor.Default;
+
+        if (!canOpenDropdown)
+            SetDownloadPopupOpen(false);
+    }
+
+    private static StatusIndicatorKind ResolveIndicatorKind(
+        string status,
+        bool isLaunching,
+        StatusIndicatorKind requested)
+    {
+        if (requested != StatusIndicatorKind.Auto)
+            return requested;
+
+        if (isLaunching)
+            return StatusIndicatorKind.Play;
+
+        if (string.IsNullOrWhiteSpace(status))
+            return StatusIndicatorKind.Download;
+
+        if (status.Contains("sign out", StringComparison.OrdinalIgnoreCase) ||
+            status.Contains("signed out", StringComparison.OrdinalIgnoreCase) ||
+            status.Contains("signing out", StringComparison.OrdinalIgnoreCase) ||
+            status.Contains("log out", StringComparison.OrdinalIgnoreCase) ||
+            status.Contains("logged out", StringComparison.OrdinalIgnoreCase) ||
+            status.Contains("logout", StringComparison.OrdinalIgnoreCase))
+            return StatusIndicatorKind.Logout;
+
+        if (status.Contains("signed in", StringComparison.OrdinalIgnoreCase) ||
+            status.Contains("logged in", StringComparison.OrdinalIgnoreCase))
+            return StatusIndicatorKind.Account;
+
+        if (status.Contains("signing in", StringComparison.OrdinalIgnoreCase) ||
+            status.Contains("sign in", StringComparison.OrdinalIgnoreCase) ||
+            status.Contains("log in", StringComparison.OrdinalIgnoreCase) ||
+            status.Contains("login", StringComparison.OrdinalIgnoreCase))
+            return StatusIndicatorKind.Login;
+
+        if (status.Contains("fail", StringComparison.OrdinalIgnoreCase) ||
+            status.Contains("reject", StringComparison.OrdinalIgnoreCase) ||
+            status.Contains("error", StringComparison.OrdinalIgnoreCase) ||
+            status.Contains("not found", StringComparison.OrdinalIgnoreCase))
+            return StatusIndicatorKind.Error;
+
+        if (status.Contains("launched", StringComparison.OrdinalIgnoreCase))
+            return StatusIndicatorKind.Play;
+
+        return StatusIndicatorKind.Download;
+    }
+
+    private static Geometry GetIndicatorGeometry(StatusIndicatorKind kind) => kind switch
+    {
+        StatusIndicatorKind.Play => _playIconGeometry ??= Geometry.Parse(PlayIconPath),
+        StatusIndicatorKind.Login => _loginIconGeometry ??= Geometry.Parse(LoginIconPath),
+        StatusIndicatorKind.Logout => _logoutIconGeometry ??= Geometry.Parse(LogoutIconPath),
+        StatusIndicatorKind.Account => _accountIconGeometry ??= Geometry.Parse(AccountIconPath),
+        StatusIndicatorKind.Error => _errorIconGeometry ??= Geometry.Parse(ErrorIconPath),
+        _ => _downloadIconGeometry ??= Geometry.Parse(DownloadIconPath)
+    };
 
     private void StartLaunchAnimation()
     {
@@ -617,7 +1000,7 @@ public partial class MainWindow : Window
             : "Launching Brick Rigs";
         _launchDotCount = 1;
 
-        SetDownloadStatus($"{_launchBaseText}.", isLaunching: true);
+        SetDownloadStatus($"{_launchBaseText}.", isLaunching: true, indicator: StatusIndicatorKind.Play);
 
         _launchAnimationTimer = new DispatcherTimer
         {
@@ -626,7 +1009,10 @@ public partial class MainWindow : Window
         _launchAnimationTimer.Tick += (_, _) =>
         {
             _launchDotCount = (_launchDotCount % 3) + 1;
-            DownloadStatusText.Text = $"{_launchBaseText}{new string('.', _launchDotCount)}";
+            string txt = $"{_launchBaseText}{new string('.', _launchDotCount)}";
+            DownloadStatusText.Text = txt;
+            if (_hasModpackProgressData)
+                PopupOverallStatusText.Text = txt;
         };
         _launchAnimationTimer.Start();
     }
@@ -644,7 +1030,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            SetDownloadStatus("Loading mods...", showIndicator: true);
+            SetDownloadStatus("Loading mods...", showIndicator: true, indicator: StatusIndicatorKind.Download);
             DevLog.Info("Fetching mods from API...", LogSource.Core);
 
             _loadedMods = await _brmmCoreClient.GetModsAsync();
@@ -663,7 +1049,7 @@ public partial class MainWindow : Window
         {
             DevLog.Error(ex, "Failed to load mods from API", LogSource.Core);
             DiscoveryPage.SetMods(Array.Empty<ModCard_v>());
-            SetDownloadStatus("Update failed", showIndicator: true);
+            SetDownloadStatus("Update failed", showIndicator: true, indicator: StatusIndicatorKind.Error);
         }
     }
 
@@ -763,7 +1149,7 @@ public partial class MainWindow : Window
         if (string.IsNullOrWhiteSpace(modpackId))
         {
             DevLog.Error($"Modpack '{modpackCard.Name}' has no valid ID.", LogSource.Core);
-            SetDownloadStatus("Modpack has no valid ID", showIndicator: true);
+            SetDownloadStatus("Modpack has no valid ID", showIndicator: true, indicator: StatusIndicatorKind.Error);
             return;
         }
 
@@ -773,7 +1159,7 @@ public partial class MainWindow : Window
         try
         {
             DevLog.Info($"Downloading modpack '{modpackCard.Name}' ({modpackId})...", LogSource.Core);
-            SetDownloadStatus($"Downloading modpack '{modpackCard.Name}'...", showIndicator: true);
+            SetDownloadStatus($"Downloading modpack '{modpackCard.Name}'...", showIndicator: true, indicator: StatusIndicatorKind.Download);
             if (!_isPlayingGame)
                 ConfigManager.DiscordRpc.SetPresence("Downloading Modpack", modpackCard.Name ?? "Modpack");
 
@@ -784,7 +1170,7 @@ public partial class MainWindow : Window
 
             RefreshAllModpackLists();
 
-            SetDownloadStatus($"Downloaded '{downloaded.Name}'", showIndicator: true);
+            SetDownloadStatus($"Downloaded '{downloaded.Name}'", showIndicator: true, indicator: StatusIndicatorKind.Download);
             DevLog.Success($"Downloaded modpack '{downloaded.Name}' ({modpackId}).", LogSource.Core);
 
             await Task.Delay(2500);
@@ -794,7 +1180,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             DevLog.Error(ex, $"Failed to download modpack '{modpackCard.Name}'", LogSource.Core);
-            SetDownloadStatus($"Download failed: {ex.Message}", showIndicator: true);
+            SetDownloadStatus($"Download failed: {ex.Message}", showIndicator: true, indicator: StatusIndicatorKind.Error);
         }
         finally
         {
@@ -834,14 +1220,14 @@ public partial class MainWindow : Window
         if (string.IsNullOrWhiteSpace(gameDirectory) || !Directory.Exists(gameDirectory))
         {
             DevLog.Error($"Cannot launch '{pack.Name}': game directory not found ('{gameDirectory}').");
-            SetDownloadStatus("Game directory not found — check Settings", showIndicator: true);
+            SetDownloadStatus("Game directory not found — check Settings", showIndicator: true, indicator: StatusIndicatorKind.Error);
             return;
         }
 
         if (_loadedMods is null)
         {
             DevLog.Warn($"Cannot launch '{pack.Name}': mods are still loading from API.");
-            SetDownloadStatus("Wait for mods to finish loading", showIndicator: true);
+            SetDownloadStatus("Wait for mods to finish loading", showIndicator: true, indicator: StatusIndicatorKind.Error);
             return;
         }
 
@@ -865,6 +1251,12 @@ public partial class MainWindow : Window
             BrmmCoreStorage.SaveModpack(ApplicationDirectory, pack);
             DevLog.Info($"Saved modpack state for '{pack.Name}'. Launching Brick Rigs...", LogSource.Core);
 
+            if (_stepLaunchGame is not null)
+            {
+                _stepLaunchGame.State = StepVisualState.Active;
+                _stepLaunchGame.DetailText = "Starting game...";
+            }
+
             StartLaunchAnimation();
             BrmmCoreStorage.LaunchGame();
             _isPlayingGame = true;
@@ -880,8 +1272,14 @@ public partial class MainWindow : Window
             StopLaunchAnimation();
             if (launched)
             {
+                if (_stepLaunchGame is not null)
+                {
+                    _stepLaunchGame.State = StepVisualState.Done;
+                    _stepLaunchGame.DetailText = "Launched";
+                }
+
                 DevLog.Success($"Brick Rigs launched successfully with modpack '{pack.Name}'.");
-                SetDownloadStatus("Brick Rigs launched", showIndicator: true);
+                SetDownloadStatus("Brick Rigs launched", showIndicator: true, indicator: StatusIndicatorKind.Play);
 
                 _gameMonitorCts?.Cancel();
                 _gameMonitorCts?.Dispose();
@@ -893,15 +1291,22 @@ public partial class MainWindow : Window
             else
             {
                 _isPlayingGame = false;
+                if (_stepLaunchGame is not null)
+                {
+                    _stepLaunchGame.State = StepVisualState.Error;
+                    _stepLaunchGame.DetailText = "Timed out";
+                }
                 DevLog.Warn("Timed out after 90s waiting for Brick Rigs process to appear.");
             }
 
+            _isLoadingModpack = false;
             SetDownloadStatus("Ready", percent: -1);
         }
         catch (OperationCanceledException)
         {
             StopLaunchAnimation();
             _isPlayingGame = false;
+            _isLoadingModpack = false;
             DevLog.Warn($"Launch canceled for modpack '{pack.Name}'.");
             SetDownloadStatus("Ready", percent: -1);
         }
@@ -909,8 +1314,10 @@ public partial class MainWindow : Window
         {
             StopLaunchAnimation();
             _isPlayingGame = false;
+            _isLoadingModpack = false;
+            MarkActiveStepsAsError(ex.Message);
             DevLog.Error(ex, $"Failed to load/launch modpack '{pack.Name}'", LogSource.Core);
-            SetDownloadStatus($"Failed: {ex.Message}", showIndicator: true);
+            SetDownloadStatus($"Failed: {ex.Message}", showIndicator: true, indicator: StatusIndicatorKind.Error);
         }
         finally
         {
@@ -1009,9 +1416,11 @@ public partial class MainWindow : Window
         string gameDirectory,
         CancellationToken cancellationToken = default)
     {
+        InitializeModpackProgressTracker(modpack, globalMods);
+
         try
         {
-            SetDownloadStatus("Downloading Mods 0%", percent: 0);
+            SetDownloadStatus("Checking for mod updates...", percent: 0, indicator: StatusIndicatorKind.Download);
 
             await _brmmCoreClient.LoadModpackAsync(
                 modpack,
@@ -1021,8 +1430,9 @@ public partial class MainWindow : Window
                 gameDirectory,
                 cancellationToken,
                 stageProgress: (stage, reportedPercent) =>
-                    Dispatcher.UIThread.Post(() =>
-                        SetDownloadStatus($"{stage} {reportedPercent}%", percent: reportedPercent)));
+                    Dispatcher.UIThread.Post(() => HandleStageProgressUpdate(stage, reportedPercent)),
+                log: message =>
+                    Dispatcher.UIThread.Post(() => HandleCoreProgressLog(message)));
         }
         catch (OperationCanceledException)
         {
@@ -1030,9 +1440,466 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
+            MarkActiveStepsAsError(ex.Message);
             DevLog.Error(ex, $"Failed to load modpack '{modpack.Name}'", LogSource.Core);
-            SetDownloadStatus("Download failed", showIndicator: true);
+            SetDownloadStatus("Download failed", showIndicator: true, indicator: StatusIndicatorKind.Error);
             throw;
+        }
+    }
+
+    private void InitializeModpackProgressTracker(Modpack modpack, IEnumerable<ModCard_v> globalMods)
+    {
+        _progressSteps.Clear();
+        _progressMods.Clear();
+        _progressModsById.Clear();
+        _activeDownloadingModId = null;
+        _activeDownloadingIsUpdate = false;
+
+        _stepCheckUpdates = new ModpackStepItem("Check for mod updates");
+        _stepDownloadMods = new ModpackStepItem("Download mods");
+        _stepInstallBrickworks = new ModpackStepItem("Install Brickworks", isVisible: false);
+        _stepLoadMods = new ModpackStepItem("Load mods into game");
+        _stepLaunchGame = new ModpackStepItem("Launch Brick Rigs");
+
+        _stepCheckUpdates.State = StepVisualState.Active;
+        _stepCheckUpdates.DetailText = "Checking...";
+
+        _progressSteps.Add(_stepCheckUpdates);
+        _progressSteps.Add(_stepDownloadMods);
+        _progressSteps.Add(_stepInstallBrickworks);
+        _progressSteps.Add(_stepLoadMods);
+        _progressSteps.Add(_stepLaunchGame);
+
+        var lookup = new Dictionary<string, ModCard_v>(StringComparer.OrdinalIgnoreCase);
+        foreach (ModCard_v gm in globalMods)
+        {
+            if (!string.IsNullOrWhiteSpace(gm.Identifier))
+                lookup[gm.Identifier] = gm;
+            if (!string.IsNullOrWhiteSpace(gm.PermamentUrl))
+                lookup.TryAdd(gm.PermamentUrl, gm);
+            if (!string.IsNullOrWhiteSpace(gm.Modid))
+                lookup.TryAdd(gm.Modid, gm);
+        }
+
+        if (modpack.ModList is not null)
+        {
+            foreach (ModpackMod mod in modpack.ModList)
+            {
+                if (string.IsNullOrWhiteSpace(mod.Modid))
+                    continue;
+
+                bool isLocal = mod.Modid.StartsWith("LOCAL&", StringComparison.OrdinalIgnoreCase);
+                lookup.TryGetValue(mod.Modid, out ModCard_v? card);
+
+                string displayName = isLocal
+                    ? mod.Modid["LOCAL&".Length..]
+                    : !string.IsNullOrWhiteSpace(card?.Name)
+                        ? card.Name!
+                        : mod.Modid;
+
+                string initialStatus = !mod.Enable
+                    ? "Disabled"
+                    : isLocal
+                        ? "Local"
+                        : "Pending";
+
+                var item = new ModpackProgressItem(mod.Modid, displayName, initialStatus);
+                _progressMods.Add(item);
+                _progressModsById[mod.Modid] = item;
+            }
+        }
+
+        string packTitle = string.IsNullOrWhiteSpace(modpack.Name) ? "Modpack" : modpack.Name;
+        PopupModpackTitleText.Text = packTitle;
+        PopupOverallStatusText.Text = "Checking for mod updates...";
+        PopupModsCountText.Text = _progressMods.Count.ToString(CultureInfo.InvariantCulture);
+        PopupErrorBanner.IsVisible = false;
+        PopupErrorText.Text = string.Empty;
+
+        _hasModpackProgressData = true;
+        UpdateIndicatorClickability();
+    }
+
+    private void ClearModpackProgressTracker()
+    {
+        _hasModpackProgressData = false;
+        _activeDownloadingModId = null;
+        _progressSteps.Clear();
+        _progressMods.Clear();
+        _progressModsById.Clear();
+        PopupErrorBanner.IsVisible = false;
+        PopupErrorText.Text = string.Empty;
+        SetDownloadPopupOpen(false);
+    }
+
+    private void HandleStageProgressUpdate(string stage, int reportedPercent)
+    {
+        if (reportedPercent == -2)
+            SetDownloadStatus(stage, percent: -2, indicator: StatusIndicatorKind.Download);
+        else
+            SetDownloadStatus($"{stage} {reportedPercent}%", percent: reportedPercent, indicator: StatusIndicatorKind.Download);
+
+        if (!_hasModpackProgressData)
+            return;
+
+        if (stage.Equals("Checking for mod updates...", StringComparison.OrdinalIgnoreCase))
+        {
+            PopupOverallStatusText.Text = "Checking for mod updates...";
+            if (_stepCheckUpdates is not null)
+            {
+                _stepCheckUpdates.State = StepVisualState.Active;
+                _stepCheckUpdates.DetailText = "Checking...";
+            }
+            return;
+        }
+
+        if (stage.Equals("Downloading Mods", StringComparison.OrdinalIgnoreCase))
+        {
+            if (_stepCheckUpdates is { State: StepVisualState.Active })
+            {
+                _stepCheckUpdates.State = StepVisualState.Done;
+                _stepCheckUpdates.DetailText = "Done";
+            }
+
+            if (_stepDownloadMods is not null)
+            {
+                if (reportedPercent >= 100)
+                {
+                    _stepDownloadMods.State = StepVisualState.Done;
+                    if (_stepDownloadMods.DetailText == "Waiting" || _stepDownloadMods.DetailText.Contains('%'))
+                        _stepDownloadMods.DetailText = "Done";
+                    PopupOverallStatusText.Text = "Downloads complete";
+                }
+                else
+                {
+                    _stepDownloadMods.State = StepVisualState.Active;
+                    _stepDownloadMods.DetailText = reportedPercent > 0 ? $"{reportedPercent}%" : "Starting...";
+                    PopupOverallStatusText.Text = reportedPercent > 0
+                        ? $"Downloading mods • {reportedPercent}%"
+                        : "Downloading mods...";
+                }
+            }
+            return;
+        }
+
+        if (stage.StartsWith("Downloading ", StringComparison.OrdinalIgnoreCase) ||
+            stage.StartsWith("Updating ", StringComparison.OrdinalIgnoreCase) ||
+            stage.StartsWith("Downloaded ", StringComparison.OrdinalIgnoreCase) ||
+            stage.StartsWith("Updated ", StringComparison.OrdinalIgnoreCase))
+        {
+            Match counterMatch = StageCounterRegex.Match(stage);
+            string counterSuffix = counterMatch.Success
+                ? $" ({counterMatch.Groups[1].Value}/{counterMatch.Groups[2].Value})"
+                : string.Empty;
+
+            PopupOverallStatusText.Text = reportedPercent >= 0
+                ? $"Downloading mods • {reportedPercent}%{counterSuffix}"
+                : $"Downloading mods{counterSuffix}";
+
+            if (_stepDownloadMods is not null && _stepDownloadMods.State != StepVisualState.Done)
+            {
+                _stepDownloadMods.State = StepVisualState.Active;
+                if (counterMatch.Success)
+                    _stepDownloadMods.DetailText = $"{counterMatch.Groups[1].Value} / {counterMatch.Groups[2].Value}";
+            }
+
+            if (!string.IsNullOrWhiteSpace(_activeDownloadingModId) &&
+                _progressModsById.TryGetValue(_activeDownloadingModId, out ModpackProgressItem? activeMod))
+            {
+                string prefix = _activeDownloadingIsUpdate ? "Updating" : "Downloading";
+                if (reportedPercent == -2)
+                {
+                    activeMod.SetState(prefix, ModpackProgressItem.BadgeTone.Active, isIndeterminate: true);
+                }
+                else if (stage.StartsWith("Downloading ", StringComparison.OrdinalIgnoreCase) ||
+                         stage.StartsWith("Updating ", StringComparison.OrdinalIgnoreCase))
+                {
+                    int modPercent = ComputeSingleItemPercent(stage, reportedPercent);
+                    activeMod.SetState($"{prefix} {modPercent}%", ModpackProgressItem.BadgeTone.Active, progressPercent: modPercent);
+                }
+            }
+            return;
+        }
+
+        if (stage.Equals("Installing Brickworks", StringComparison.OrdinalIgnoreCase))
+        {
+            PopupOverallStatusText.Text = reportedPercent >= 100
+                ? "Brickworks installed"
+                : $"Installing Brickworks • {Math.Clamp(reportedPercent, 0, 100)}%";
+
+            if (_stepInstallBrickworks is not null)
+            {
+                _stepInstallBrickworks.IsVisible = true;
+                if (reportedPercent >= 100)
+                {
+                    _stepInstallBrickworks.State = StepVisualState.Done;
+                    _stepInstallBrickworks.DetailText = "Installed";
+                }
+                else
+                {
+                    _stepInstallBrickworks.State = StepVisualState.Active;
+                    _stepInstallBrickworks.DetailText = $"{Math.Clamp(reportedPercent, 0, 100)}%";
+                }
+            }
+            return;
+        }
+
+        if (stage.Equals("Loading Mods", StringComparison.OrdinalIgnoreCase) ||
+            stage.StartsWith("Loading ", StringComparison.OrdinalIgnoreCase) ||
+            stage.StartsWith("Loaded ", StringComparison.OrdinalIgnoreCase))
+        {
+            if (_stepDownloadMods is { State: StepVisualState.Active })
+            {
+                _stepDownloadMods.State = StepVisualState.Done;
+                _stepDownloadMods.DetailText = "Done";
+            }
+
+            Match counterMatch = StageCounterRegex.Match(stage);
+            string counterSuffix = counterMatch.Success
+                ? $" ({counterMatch.Groups[1].Value}/{counterMatch.Groups[2].Value})"
+                : string.Empty;
+
+            if (_stepLoadMods is not null)
+            {
+                if (stage.Equals("Loading Mods", StringComparison.OrdinalIgnoreCase) && reportedPercent >= 100)
+                {
+                    _stepLoadMods.State = StepVisualState.Done;
+                    _stepLoadMods.DetailText = "Done";
+                    PopupOverallStatusText.Text = "Mods loaded into game";
+                }
+                else
+                {
+                    _stepLoadMods.State = StepVisualState.Active;
+                    if (counterMatch.Success)
+                        _stepLoadMods.DetailText = $"{counterMatch.Groups[1].Value} / {counterMatch.Groups[2].Value}";
+                    PopupOverallStatusText.Text = $"Loading mods into game{counterSuffix}";
+                }
+            }
+        }
+    }
+
+    private static int ComputeSingleItemPercent(string stage, int overallPercent)
+    {
+        Match match = StageCounterRegex.Match(stage);
+        if (!match.Success ||
+            !int.TryParse(match.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int indexOneBased) ||
+            !int.TryParse(match.Groups[2].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int total) ||
+            total <= 0)
+        {
+            return Math.Clamp(overallPercent, 0, 100);
+        }
+
+        int itemPercent = (overallPercent * total) - ((indexOneBased - 1) * 100);
+        return Math.Clamp(itemPercent, 0, 100);
+    }
+
+    private static string FormatSizeKb(long kb)
+    {
+        if (kb >= 1024L * 1024L)
+            return string.Create(CultureInfo.InvariantCulture, $"{kb / (1024.0 * 1024.0):0.##} GB");
+        if (kb >= 1024L)
+            return string.Create(CultureInfo.InvariantCulture, $"{kb / 1024.0:0.#} MB");
+        return string.Create(CultureInfo.InvariantCulture, $"{kb} KB");
+    }
+
+    private void HandleCoreProgressLog(string rawMessage)
+    {
+        if (!_hasModpackProgressData || string.IsNullOrWhiteSpace(rawMessage))
+            return;
+
+        string clean = rawMessage.StartsWith("[CORE] ", StringComparison.Ordinal)
+            ? rawMessage["[CORE] ".Length..]
+            : rawMessage;
+
+        if (clean.StartsWith("All mods are up to date.", StringComparison.OrdinalIgnoreCase))
+        {
+            if (_stepCheckUpdates is not null)
+            {
+                _stepCheckUpdates.State = StepVisualState.Done;
+                _stepCheckUpdates.DetailText = "All up to date";
+            }
+            if (_stepDownloadMods is not null)
+            {
+                _stepDownloadMods.State = StepVisualState.Done;
+                _stepDownloadMods.DetailText = "Skipped";
+            }
+            return;
+        }
+
+        if (clean.StartsWith("Starting download queue:", StringComparison.OrdinalIgnoreCase))
+        {
+            if (_stepCheckUpdates is not null)
+            {
+                _stepCheckUpdates.State = StepVisualState.Done;
+                _stepCheckUpdates.DetailText = "Done";
+            }
+            if (_stepDownloadMods is not null)
+            {
+                _stepDownloadMods.State = StepVisualState.Active;
+                _stepDownloadMods.DetailText = clean["Starting download queue:".Length..].Trim().TrimEnd('.');
+            }
+            return;
+        }
+
+        if (clean.StartsWith("Brickworks not detected", StringComparison.OrdinalIgnoreCase))
+        {
+            if (_stepInstallBrickworks is not null)
+            {
+                _stepInstallBrickworks.IsVisible = true;
+                _stepInstallBrickworks.State = StepVisualState.Active;
+                _stepInstallBrickworks.DetailText = "Downloading...";
+            }
+            return;
+        }
+
+        if (clean.StartsWith("Successfully installed brickrust", StringComparison.OrdinalIgnoreCase))
+        {
+            if (_stepInstallBrickworks is not null)
+            {
+                _stepInstallBrickworks.IsVisible = true;
+                _stepInstallBrickworks.State = StepVisualState.Done;
+                _stepInstallBrickworks.DetailText = "Installed";
+            }
+            return;
+        }
+
+        if (clean.StartsWith("Disabling all mods", StringComparison.OrdinalIgnoreCase))
+        {
+            if (_stepCheckUpdates is { State: StepVisualState.Active })
+            {
+                _stepCheckUpdates.State = StepVisualState.Done;
+                _stepCheckUpdates.DetailText = "Done";
+            }
+            if (_stepDownloadMods is { State: StepVisualState.Active })
+            {
+                _stepDownloadMods.State = StepVisualState.Done;
+                _stepDownloadMods.DetailText = "Done";
+            }
+            if (_stepLoadMods is not null)
+            {
+                _stepLoadMods.State = StepVisualState.Active;
+                _stepLoadMods.DetailText = "Preparing...";
+            }
+            return;
+        }
+
+        if (clean.StartsWith("Finished loading modpack", StringComparison.OrdinalIgnoreCase))
+        {
+            if (_stepLoadMods is not null)
+            {
+                _stepLoadMods.State = StepVisualState.Done;
+                _stepLoadMods.DetailText = "Done";
+            }
+            return;
+        }
+
+        ModpackProgressItem? target = FindModItemInLog(clean);
+        if (target is null)
+            return;
+
+        if (clean.StartsWith("Skipping local mod", StringComparison.OrdinalIgnoreCase))
+        {
+            target.SetState("Local", ModpackProgressItem.BadgeTone.Neutral, progressPercent: 0);
+        }
+        else if (clean.Contains("is up to date", StringComparison.OrdinalIgnoreCase))
+        {
+            target.SetState("Up to date", ModpackProgressItem.BadgeTone.Muted, progressPercent: 100);
+        }
+        else if (clean.StartsWith("Update detected for mod", StringComparison.OrdinalIgnoreCase))
+        {
+            target.SetState("Update queued", ModpackProgressItem.BadgeTone.Neutral, progressPercent: 0);
+        }
+        else if (clean.Contains("queued for download", StringComparison.OrdinalIgnoreCase))
+        {
+            target.SetState("Queued", ModpackProgressItem.BadgeTone.Neutral, progressPercent: 0);
+        }
+        else if (clean.StartsWith("Updating mod ", StringComparison.OrdinalIgnoreCase))
+        {
+            _activeDownloadingModId = target.ModId;
+            _activeDownloadingIsUpdate = true;
+            target.SetState("Updating", ModpackProgressItem.BadgeTone.Active, progressPercent: 1);
+        }
+        else if (clean.StartsWith("Downloading mod ", StringComparison.OrdinalIgnoreCase))
+        {
+            _activeDownloadingModId = target.ModId;
+            _activeDownloadingIsUpdate = false;
+            target.SetState("Downloading", ModpackProgressItem.BadgeTone.Active, progressPercent: 1);
+        }
+        else if (clean.StartsWith("Updated '", StringComparison.OrdinalIgnoreCase))
+        {
+            if (string.Equals(_activeDownloadingModId, target.ModId, StringComparison.OrdinalIgnoreCase))
+                _activeDownloadingModId = null;
+
+            Match kb = SizeKbRegex.Match(clean);
+            string label = kb.Success && long.TryParse(kb.Groups[1].Value, out long size)
+                ? $"Updated • {FormatSizeKb(size)}"
+                : "Updated";
+            target.SetState(label, ModpackProgressItem.BadgeTone.Muted, progressPercent: 100);
+        }
+        else if (clean.StartsWith("Downloaded '", StringComparison.OrdinalIgnoreCase))
+        {
+            if (string.Equals(_activeDownloadingModId, target.ModId, StringComparison.OrdinalIgnoreCase))
+                _activeDownloadingModId = null;
+
+            Match kb = SizeKbRegex.Match(clean);
+            string label = kb.Success && long.TryParse(kb.Groups[1].Value, out long size)
+                ? $"Downloaded • {FormatSizeKb(size)}"
+                : "Downloaded";
+            target.SetState(label, ModpackProgressItem.BadgeTone.Muted, progressPercent: 100);
+        }
+        else if (clean.Contains("is disabled; skipping", StringComparison.OrdinalIgnoreCase))
+        {
+            target.SetState("Disabled", ModpackProgressItem.BadgeTone.Neutral, progressPercent: 0);
+        }
+        else if (clean.StartsWith("Loading mod ", StringComparison.OrdinalIgnoreCase))
+        {
+            target.SetState("Loading", ModpackProgressItem.BadgeTone.Active, isIndeterminate: true);
+        }
+        else if (clean.StartsWith("Installed PAK mod", StringComparison.OrdinalIgnoreCase) ||
+                 clean.StartsWith("Installed DLL mod", StringComparison.OrdinalIgnoreCase) ||
+                 clean.StartsWith("Installed ZIP mod", StringComparison.OrdinalIgnoreCase) ||
+                 clean.StartsWith("Enabled cached", StringComparison.OrdinalIgnoreCase))
+        {
+            target.SetState("Loaded", ModpackProgressItem.BadgeTone.Done, progressPercent: 100);
+        }
+    }
+
+    private ModpackProgressItem? FindModItemInLog(string cleanMessage)
+    {
+        foreach (ModpackProgressItem item in _progressMods)
+        {
+            if (cleanMessage.Contains($"({item.ModId})", StringComparison.OrdinalIgnoreCase) ||
+                cleanMessage.Contains($"'{item.ModId}'", StringComparison.OrdinalIgnoreCase))
+            {
+                return item;
+            }
+        }
+
+        return null;
+    }
+
+    private void MarkActiveStepsAsError(string errorMessage)
+    {
+        if (!_hasModpackProgressData)
+            return;
+
+        PopupOverallStatusText.Text = "Failed";
+        PopupErrorText.Text = errorMessage;
+        PopupErrorBanner.IsVisible = true;
+
+        foreach (ModpackStepItem step in _progressSteps)
+        {
+            if (step.State == StepVisualState.Active)
+            {
+                step.State = StepVisualState.Error;
+                step.DetailText = "Failed";
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(_activeDownloadingModId) &&
+            _progressModsById.TryGetValue(_activeDownloadingModId, out ModpackProgressItem? activeMod))
+        {
+            activeMod.SetState("Failed", ModpackProgressItem.BadgeTone.Error, progressPercent: 100);
         }
     }
 
@@ -1189,41 +2056,5 @@ public partial class MainWindow : Window
             ToggleMaximizeRestore();
         else
             BeginMoveDrag(e);
-    }
-
-    public async Task LoadModpackWithProgressAsync(
-        Modpack modpack,
-        IEnumerable<ModCard_v> globalMods,
-        string token,
-        string applicationDirectory,
-        string gameDirectory)
-    {
-        try
-        {
-            SetDownloadStatus("Downloading Mods 0%", percent: 0);
-
-            await _brmmCoreClient.LoadModpackAsync(
-                modpack,
-                globalMods,
-                token,
-                applicationDirectory,
-                gameDirectory,
-                downloadProgress: reportedPercent =>
-                    Dispatcher.UIThread.Post(() =>
-                    {
-                        if (reportedPercent >= 100)
-                            SetDownloadStatus("Launching Brick Rigs...", isLaunching: true);
-                        else
-                            SetDownloadStatus($"Downloading Mods {reportedPercent}%", percent: reportedPercent);
-                    }));
-
-            SetDownloadStatus("Launching Brick Rigs...", isLaunching: true);
-        }
-        catch (Exception ex)
-        {
-            DevLog.Error(ex, $"Failed to load modpack '{modpack.Name}'", LogSource.Core);
-            SetDownloadStatus("Download failed", showIndicator: true);
-            throw;
-        }
     }
 }

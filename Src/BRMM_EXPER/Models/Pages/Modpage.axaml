@@ -32,6 +32,42 @@
         <Style Selector="Button.ModLinkBtn:pressed /template/ ContentPresenter">
             <Setter Property="Background" Value="#16161B" />
         </Style>
+
+        <!-- Przyciski strzałek w galerii (.brmm-gallery-arrow) -->
+        <Style Selector="Button.GalleryArrowBtn">
+            <Setter Property="Width" Value="42" />
+            <Setter Property="Height" Value="42" />
+            <Setter Property="CornerRadius" Value="21" />
+            <Setter Property="Background" Value="#C70F0F0F" />
+            <Setter Property="BorderBrush" Value="#24FFFFFF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.GalleryArrowBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#FF961B" />
+            <Setter Property="BorderBrush" Value="#FF961B" />
+        </Style>
+        <Style Selector="Button.GalleryArrowBtn:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#E07E0A" />
+            <Setter Property="BorderBrush" Value="#E07E0A" />
+        </Style>
+
+        <!-- Kropki nawigacji w galerii (.brmm-gallery-dot) -->
+        <Style Selector="Button.GalleryDotBtn">
+            <Setter Property="Height" Value="8" />
+            <Setter Property="MinHeight" Value="8" />
+            <Setter Property="MinWidth" Value="8" />
+            <Setter Property="CornerRadius" Value="999" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.GalleryDotBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#FF961B" />
+        </Style>
     </UserControl.Styles>
 
     <Border CornerRadius="13,0,0,0"
@@ -58,6 +94,7 @@
                       ColumnSpacing="14"
                       HorizontalAlignment="Stretch">
 
+                    <!-- HEADER -->
                     <Border Grid.Row="0"
                             Grid.ColumnSpan="4"
                             Classes="Panel"
@@ -93,11 +130,11 @@
                                            Foreground="#FFFFFF" />
                                 <TextBlock Text="{Binding Description}"
                                            FontSize="14.5"
-                                           Foreground="#FFFFFF"
+                                           Foreground="#B4B4BC"
                                            TextWrapping="Wrap" />
                                 <TextBlock x:Name="TagsDisplayText"
                                            FontSize="14"
-                                           Foreground="#FFFFFF"
+                                           Foreground="#E4E4E7"
                                            TextWrapping="Wrap"
                                            IsVisible="False" />
                             </StackPanel>
@@ -150,6 +187,7 @@
                         </Grid>
                     </Border>
 
+                    <!-- STATS -->
                     <Border Grid.Row="1" Grid.Column="0" Classes="Panel" Padding="24,20" MinHeight="104">
                         <StackPanel Spacing="8" VerticalAlignment="Center">
                             <TextBlock Text="{Binding Downloads}"
@@ -214,44 +252,313 @@
                         </StackPanel>
                     </Border>
 
-                    <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Spacing="4" Margin="0,0,6,0">
-                        <TextBlock Text="Description:"
-                                   FontSize="16"
-                                   FontWeight="Bold"
-                                   Foreground="#FFFFFF"
-                                   Margin="0,4,0,4" />
+                    <!-- DESCRIPTION + GALLERY -->
+                    <Border Grid.Row="2"
+                            Grid.Column="0"
+                            Grid.ColumnSpan="3"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            CornerRadius="12"
+                            Padding="4,6,10,6"
+                            Margin="0,0,6,0">
+                        <StackPanel Spacing="0">
+                            <Border Padding="0,0,0,12"
+                                    Margin="0,0,0,18"
+                                    BorderBrush="#0FFFFFFF"
+                                    BorderThickness="0,0,0,1">
+                                <TextBlock Text="Description"
+                                           FontSize="21.5"
+                                           FontWeight="Bold"
+                                           Foreground="#FFFFFF" />
+                            </Border>
 
-                        <md:MarkdownScrollViewer x:Name="DescriptionViewer"
-                                                 MinHeight="120">
-                            <md:MarkdownScrollViewer.Styles>
-                                <Style Selector="ctxt|CTextBlock">
-                                    <Setter Property="Foreground" Value="#FFFFFF" />
-                                </Style>
-                                <Style Selector="ctxt|CTextBlock.Heading1">
-                                    <Setter Property="Foreground" Value="#FFFFFF" />
-                                </Style>
-                                <Style Selector="ctxt|CTextBlock.Heading2">
-                                    <Setter Property="Foreground" Value="#FFFFFF" />
-                                </Style>
-                                <Style Selector="ctxt|CTextBlock.Heading3">
-                                    <Setter Property="Foreground" Value="#FFFFFF" />
-                                </Style>
-                                <Style Selector="ctxt|CTextBlock.Heading4">
-                                    <Setter Property="Foreground" Value="#FFFFFF" />
-                                </Style>
-                                <Style Selector="ctxt|CTextBlock.Heading5">
-                                    <Setter Property="Foreground" Value="#FFFFFF" />
-                                </Style>
-                                <Style Selector="ctxt|CTextBlock.Heading6">
-                                    <Setter Property="Foreground" Value="#FFFFFF" />
-                                </Style>
-                                <Style Selector="TextBlock">
-                                    <Setter Property="Foreground" Value="#FFFFFF" />
-                                </Style>
-                            </md:MarkdownScrollViewer.Styles>
-                        </md:MarkdownScrollViewer>
-                    </StackPanel>
+                            <!-- Fallback jeśli w code-behind nadal używasz DescriptionViewer.Markdown -->
+                            <md:MarkdownScrollViewer x:Name="DescriptionViewer"
+                                                     MinHeight="120">
+                                <md:MarkdownScrollViewer.Styles>
+                                    <Style Selector="ctxt|CTextBlock">
+                                        <Setter Property="Foreground" Value="#E3E3E3" />
+                                        <Setter Property="FontSize" Value="15" />
+                                        <Setter Property="Margin" Value="0,0,0,8" />
+                                    </Style>
+                                    <Style Selector="ctxt|CTextBlock.Heading1">
+                                        <Setter Property="Foreground" Value="#FFFFFF" />
+                                        <Setter Property="FontSize" Value="26" />
+                                        <Setter Property="FontWeight" Value="Bold" />
+                                        <Setter Property="Margin" Value="0,14,0,8" />
+                                    </Style>
+                                    <Style Selector="ctxt|CTextBlock.Heading2">
+                                        <Setter Property="Foreground" Value="#FFFFFF" />
+                                        <Setter Property="FontSize" Value="21" />
+                                        <Setter Property="FontWeight" Value="Bold" />
+                                        <Setter Property="Margin" Value="0,14,0,6" />
+                                    </Style>
+                                    <Style Selector="ctxt|CTextBlock.Heading3">
+                                        <Setter Property="Foreground" Value="#FFFFFF" />
+                                        <Setter Property="FontSize" Value="17.5" />
+                                        <Setter Property="FontWeight" Value="Bold" />
+                                        <Setter Property="Margin" Value="0,12,0,6" />
+                                    </Style>
+                                    <Style Selector="ctxt|CTextBlock.Heading4">
+                                        <Setter Property="Foreground" Value="#FFFFFF" />
+                                        <Setter Property="FontSize" Value="15.5" />
+                                        <Setter Property="FontWeight" Value="Bold" />
+                                        <Setter Property="Margin" Value="0,10,0,4" />
+                                    </Style>
+                                    <Style Selector="ctxt|CTextBlock.Heading5">
+                                        <Setter Property="Foreground" Value="#FFFFFF" />
+                                        <Setter Property="FontSize" Value="14.5" />
+                                        <Setter Property="FontWeight" Value="Bold" />
+                                        <Setter Property="Margin" Value="0,8,0,4" />
+                                    </Style>
+                                    <Style Selector="ctxt|CTextBlock.Heading6">
+                                        <Setter Property="Foreground" Value="#D0D0D0" />
+                                        <Setter Property="FontSize" Value="13.5" />
+                                        <Setter Property="FontWeight" Value="Bold" />
+                                        <Setter Property="Margin" Value="0,8,0,4" />
+                                    </Style>
+                                    <Style Selector="ctxt|CCode">
+                                        <Setter Property="Background" Value="#0F0F0F" />
+                                        <Setter Property="Foreground" Value="#FF961B" />
+                                        <Setter Property="BorderBrush" Value="#0FFFFFFF" />
+                                        <Setter Property="BorderThickness" Value="1" />
+                                        <Setter Property="Padding" Value="6,2" />
+                                        <Setter Property="MonospaceFontFamily" Value="Cascadia Code, JetBrains Mono, Consolas, monospace" />
+                                    </Style>
+                                    <Style Selector="Border.CodeBlock">
+                                        <Setter Property="Background" Value="#0F0F0F" />
+                                        <Setter Property="BorderBrush" Value="#0FFFFFFF" />
+                                        <Setter Property="BorderThickness" Value="1" />
+                                        <Setter Property="CornerRadius" Value="10" />
+                                        <Setter Property="Padding" Value="16" />
+                                        <Setter Property="Margin" Value="0,10" />
+                                    </Style>
+                                    <Style Selector="Border.CodeBlock ctxt|CTextBlock">
+                                        <Setter Property="Foreground" Value="#E3E3E3" />
+                                        <Setter Property="FontSize" Value="13.5" />
+                                        <Setter Property="FontFamily" Value="Cascadia Code, JetBrains Mono, Consolas, monospace" />
+                                        <Setter Property="Margin" Value="0" />
+                                    </Style>
+                                    <Style Selector="Border.CodeBlock TextBlock">
+                                        <Setter Property="Foreground" Value="#E3E3E3" />
+                                        <Setter Property="FontSize" Value="13.5" />
+                                        <Setter Property="FontFamily" Value="Cascadia Code, JetBrains Mono, Consolas, monospace" />
+                                    </Style>
+                                    <Style Selector="Border.Blockquote">
+                                        <Setter Property="Background" Value="#12FF961B" />
+                                        <Setter Property="BorderBrush" Value="#FF961B" />
+                                        <Setter Property="BorderThickness" Value="3,0,0,0" />
+                                        <Setter Property="CornerRadius" Value="0,8,8,0" />
+                                        <Setter Property="Padding" Value="16,10" />
+                                        <Setter Property="Margin" Value="0,10" />
+                                    </Style>
+                                    <Style Selector=".Blockquote ctxt|CTextBlock">
+                                        <Setter Property="Foreground" Value="#D0D0D0" />
+                                    </Style>
+                                    <Style Selector="TextBlock">
+                                        <Setter Property="Foreground" Value="#E3E3E3" />
+                                    </Style>
+                                </md:MarkdownScrollViewer.Styles>
+                            </md:MarkdownScrollViewer>
 
+                            <!-- Segmenty Markdown + [gallery] -->
+                            <ItemsControl x:Name="DescriptionBlocksList"
+                                          IsVisible="False">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Spacing="12" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+
+                                <ItemsControl.DataTemplates>
+                                    <DataTemplate DataType="local:MarkdownSegment"
+                                                  x:DataType="local:MarkdownSegment">
+                                        <md:MarkdownScrollViewer Markdown="{Binding Markdown}">
+                                            <md:MarkdownScrollViewer.Styles>
+                                                <Style Selector="ctxt|CTextBlock">
+                                                    <Setter Property="Foreground" Value="#E3E3E3" />
+                                                    <Setter Property="FontSize" Value="15" />
+                                                    <Setter Property="Margin" Value="0,0,0,8" />
+                                                </Style>
+                                                <Style Selector="ctxt|CTextBlock.Heading1">
+                                                    <Setter Property="Foreground" Value="#FFFFFF" />
+                                                    <Setter Property="FontSize" Value="26" />
+                                                    <Setter Property="FontWeight" Value="Bold" />
+                                                    <Setter Property="Margin" Value="0,14,0,8" />
+                                                </Style>
+                                                <Style Selector="ctxt|CTextBlock.Heading2">
+                                                    <Setter Property="Foreground" Value="#FFFFFF" />
+                                                    <Setter Property="FontSize" Value="21" />
+                                                    <Setter Property="FontWeight" Value="Bold" />
+                                                    <Setter Property="Margin" Value="0,14,0,6" />
+                                                </Style>
+                                                <Style Selector="ctxt|CTextBlock.Heading3">
+                                                    <Setter Property="Foreground" Value="#FFFFFF" />
+                                                    <Setter Property="FontSize" Value="17.5" />
+                                                    <Setter Property="FontWeight" Value="Bold" />
+                                                    <Setter Property="Margin" Value="0,12,0,6" />
+                                                </Style>
+                                                <Style Selector="ctxt|CTextBlock.Heading4">
+                                                    <Setter Property="Foreground" Value="#FFFFFF" />
+                                                    <Setter Property="FontSize" Value="15.5" />
+                                                    <Setter Property="FontWeight" Value="Bold" />
+                                                    <Setter Property="Margin" Value="0,10,0,4" />
+                                                </Style>
+                                                <Style Selector="ctxt|CTextBlock.Heading5">
+                                                    <Setter Property="Foreground" Value="#FFFFFF" />
+                                                    <Setter Property="FontSize" Value="14.5" />
+                                                    <Setter Property="FontWeight" Value="Bold" />
+                                                    <Setter Property="Margin" Value="0,8,0,4" />
+                                                </Style>
+                                                <Style Selector="ctxt|CTextBlock.Heading6">
+                                                    <Setter Property="Foreground" Value="#D0D0D0" />
+                                                    <Setter Property="FontSize" Value="13.5" />
+                                                    <Setter Property="FontWeight" Value="Bold" />
+                                                    <Setter Property="Margin" Value="0,8,0,4" />
+                                                </Style>
+                                                <Style Selector="ctxt|CCode">
+                                                    <Setter Property="Background" Value="#0F0F0F" />
+                                                    <Setter Property="Foreground" Value="#FF961B" />
+                                                    <Setter Property="BorderBrush" Value="#0FFFFFFF" />
+                                                    <Setter Property="BorderThickness" Value="1" />
+                                                    <Setter Property="Padding" Value="6,2" />
+                                                    <Setter Property="MonospaceFontFamily" Value="Cascadia Code, JetBrains Mono, Consolas, monospace" />
+                                                </Style>
+                                                <Style Selector="Border.CodeBlock">
+                                                    <Setter Property="Background" Value="#0F0F0F" />
+                                                    <Setter Property="BorderBrush" Value="#0FFFFFFF" />
+                                                    <Setter Property="BorderThickness" Value="1" />
+                                                    <Setter Property="CornerRadius" Value="10" />
+                                                    <Setter Property="Padding" Value="16" />
+                                                    <Setter Property="Margin" Value="0,10" />
+                                                </Style>
+                                                <Style Selector="Border.CodeBlock ctxt|CTextBlock">
+                                                    <Setter Property="Foreground" Value="#E3E3E3" />
+                                                    <Setter Property="FontSize" Value="13.5" />
+                                                    <Setter Property="FontFamily" Value="Cascadia Code, JetBrains Mono, Consolas, monospace" />
+                                                    <Setter Property="Margin" Value="0" />
+                                                </Style>
+                                                <Style Selector="Border.CodeBlock TextBlock">
+                                                    <Setter Property="Foreground" Value="#E3E3E3" />
+                                                    <Setter Property="FontSize" Value="13.5" />
+                                                    <Setter Property="FontFamily" Value="Cascadia Code, JetBrains Mono, Consolas, monospace" />
+                                                </Style>
+                                                <Style Selector="Border.Blockquote">
+                                                    <Setter Property="Background" Value="#12FF961B" />
+                                                    <Setter Property="BorderBrush" Value="#FF961B" />
+                                                    <Setter Property="BorderThickness" Value="3,0,0,0" />
+                                                    <Setter Property="CornerRadius" Value="0,8,8,0" />
+                                                    <Setter Property="Padding" Value="16,10" />
+                                                    <Setter Property="Margin" Value="0,10" />
+                                                </Style>
+                                                <Style Selector=".Blockquote ctxt|CTextBlock">
+                                                    <Setter Property="Foreground" Value="#D0D0D0" />
+                                                </Style>
+                                                <Style Selector="TextBlock">
+                                                    <Setter Property="Foreground" Value="#E3E3E3" />
+                                                </Style>
+                                            </md:MarkdownScrollViewer.Styles>
+                                        </md:MarkdownScrollViewer>
+                                    </DataTemplate>
+
+                                    <DataTemplate DataType="local:GallerySegment"
+                                                  x:DataType="local:GallerySegment">
+                                        <StackPanel Spacing="10" Margin="0,6">
+                                            <Border CornerRadius="12"
+                                                    Background="#0B0B0B"
+                                                    BorderBrush="#14FFFFFF"
+                                                    BorderThickness="1"
+                                                    ClipToBounds="True"
+                                                    MinHeight="200">
+                                                <Grid>
+                                                    <Image Source="{Binding CurrentImage}"
+                                                           MaxHeight="480"
+                                                           Stretch="Uniform"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"
+                                                           RenderOptions.BitmapInterpolationMode="MediumQuality"
+                                                           ToolTip.Tip="{Binding CurrentAlt}" />
+
+                                                    <TextBlock Text="{Binding StatusText}"
+                                                               IsVisible="{Binding HasNoImage}"
+                                                               Foreground="#A1A1AA"
+                                                               FontSize="13"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center"
+                                                               Margin="16,80" />
+
+                                                    <!-- Licznik 1 / N -->
+                                                    <Border IsVisible="{Binding HasMultipleSlides}"
+                                                            HorizontalAlignment="Right"
+                                                            VerticalAlignment="Top"
+                                                            Margin="0,12,12,0"
+                                                            Padding="10,4"
+                                                            CornerRadius="999"
+                                                            Background="#CC0F0F0F"
+                                                            BorderBrush="#1AFFFFFF"
+                                                            BorderThickness="1">
+                                                        <TextBlock Text="{Binding CounterText}"
+                                                                   FontSize="12"
+                                                                   FontWeight="Bold"
+                                                                   Foreground="#E3E3E3" />
+                                                    </Border>
+
+                                                    <!-- Poprzednie zdjęcie -->
+                                                    <Button Classes="GalleryArrowBtn"
+                                                            IsVisible="{Binding HasMultipleSlides}"
+                                                            HorizontalAlignment="Left"
+                                                            VerticalAlignment="Center"
+                                                            Margin="12,0,0,0"
+                                                            ToolTip.Tip="Previous image"
+                                                            Click="OnGalleryPrevClick">
+                                                        <PathIcon Data="M15.41,7.41L14,6l-6,6l6,6l1.41,-1.41L10.83,12z"
+                                                                  Width="16"
+                                                                  Height="16"
+                                                                  Foreground="#FFFFFF" />
+                                                    </Button>
+
+                                                    <!-- Następne zdjęcie -->
+                                                    <Button Classes="GalleryArrowBtn"
+                                                            IsVisible="{Binding HasMultipleSlides}"
+                                                            HorizontalAlignment="Right"
+                                                            VerticalAlignment="Center"
+                                                            Margin="0,0,12,0"
+                                                            ToolTip.Tip="Next image"
+                                                            Click="OnGalleryNextClick">
+                                                        <PathIcon Data="M8.59,16.59L10,18l6,-6l-6,-6L8.59,7.41L13.17,12z"
+                                                                  Width="16"
+                                                                  Height="16"
+                                                                  Foreground="#FFFFFF" />
+                                                    </Button>
+                                                </Grid>
+                                            </Border>
+
+                                            <!-- Kropki pod galerią -->
+                                            <ItemsControl IsVisible="{Binding HasMultipleSlides}"
+                                                          ItemsSource="{Binding Dots}"
+                                                          HorizontalAlignment="Center">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel Orientation="Horizontal" Spacing="8" />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="local:GalleryDotItem">
+                                                        <Button Classes="GalleryDotBtn"
+                                                                Width="{Binding DotWidth}"
+                                                                Background="{Binding DotBrush}"
+                                                                Click="OnGalleryDotClick" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.DataTemplates>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- CREATORS -->
                     <Border Grid.Row="2"
                             Grid.Column="3"
                             Classes="Panel"

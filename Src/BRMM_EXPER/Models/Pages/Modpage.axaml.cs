@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -119,6 +120,224 @@ namespace BRMM_EXPER.Models.Pages
         public void ReleaseAvatar() => SetAvatar(null);
     }
 
+    public abstract class DescriptionSegment
+    {
+    }
+
+    public sealed class MarkdownSegment : DescriptionSegment
+    {
+        public MarkdownSegment(string markdown)
+        {
+            Markdown = markdown;
+        }
+
+        public string Markdown { get; }
+    }
+
+    public sealed class GallerySegment : DescriptionSegment, INotifyPropertyChanged, IDisposable
+    {
+        private readonly List<GallerySlideItem> _slides;
+        private int _currentIndex;
+        private bool _disposed;
+
+        public GallerySegment(IEnumerable<(string Src, string Alt)> images)
+        {
+            _slides = images.Select(i => new GallerySlideItem(i.Src, i.Alt)).ToList();
+            Dots = Enumerable.Range(0, _slides.Count)
+                .Select(i => new GalleryDotItem(this, i, i == 0))
+                .ToList();
+        }
+
+        public IReadOnlyList<GalleryDotItem> Dots { get; }
+
+        public bool HasMultipleSlides => _slides.Count > 1;
+
+        public Bitmap? CurrentImage => CurrentSlide?.Image;
+
+        public bool HasNoImage => CurrentSlide?.Image is null;
+
+        public string CurrentAlt => CurrentSlide?.Alt ?? string.Empty;
+
+        public string CounterText => $"{_currentIndex + 1} / {_slides.Count}";
+
+        public string StatusText
+        {
+            get
+            {
+                GallerySlideItem? slide = CurrentSlide;
+                if (slide is null) return string.Empty;
+                if (slide.Failed) return "Failed to load image";
+                return slide.Image is null ? "Loading image..." : string.Empty;
+            }
+        }
+
+        private GallerySlideItem? CurrentSlide =>
+            _currentIndex >= 0 && _currentIndex < _slides.Count ? _slides[_currentIndex] : null;
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        public void Step(int delta, Func<string, CancellationToken, Task<Bitmap?>> imageLoader, CancellationToken ct)
+        {
+            if (_slides.Count <= 1)
+                return;
+
+            int next = (_currentIndex + delta + _slides.Count) % _slides.Count;
+            SelectIndex(next, imageLoader, ct);
+        }
+
+        public void SelectIndex(int index, Func<string, CancellationToken, Task<Bitmap?>> imageLoader, CancellationToken ct)
+        {
+            if (index < 0 || index >= _slides.Count || index == _currentIndex)
+                return;
+
+            Dots[_currentIndex].IsActive = false;
+            _currentIndex = index;
+            Dots[_currentIndex].IsActive = true;
+
+            NotifySlideChanged();
+            _ = LoadSlideAsync(index, imageLoader, ct);
+        }
+
+        public async Task LoadSlideAsync(int index, Func<string, CancellationToken, Task<Bitmap?>> imageLoader, CancellationToken ct)
+        {
+            if (_disposed || index < 0 || index >= _slides.Count)
+                return;
+
+            GallerySlideItem slide = _slides[index];
+            if (slide.Image is not null || slide.IsLoading || slide.Failed)
+                return;
+
+            slide.IsLoading = true;
+            try
+            {
+                Bitmap? bitmap = await imageLoader(slide.Url, ct);
+
+                await Dispatcher.UIThread.InvokeAsync(() =>
+                {
+                    if (_disposed || ct.IsCancellationRequested)
+                    {
+                        if (bitmap is not null)
+                            Dispatcher.UIThread.Post(bitmap.Dispose, DispatcherPriority.Background);
+                        return;
+                    }
+
+                    if (bitmap is null)
+                    {
+                        slide.Failed = true;
+                    }
+                    else
+                    {
+                        slide.Image = bitmap;
+                        slide.Failed = false;
+                    }
+
+                    if (index == _currentIndex)
+                        NotifySlideChanged();
+                });
+            }
+            catch (OperationCanceledException)
+            {
+                // Ignorujemy anulowanie przy zmianie/zamknięciu strony
+            }
+            catch
+            {
+                await Dispatcher.UIThread.InvokeAsync(() =>
+                {
+                    if (_disposed)
+                        return;
+
+                    slide.Failed = true;
+                    if (index == _currentIndex)
+                        NotifySlideChanged();
+                });
+            }
+            finally
+            {
+                slide.IsLoading = false;
+            }
+        }
+
+        public void Dispose()
+        {
+            if (_disposed)
+                return;
+
+            _disposed = true;
+            foreach (GallerySlideItem slide in _slides)
+            {
+                Bitmap? bmp = slide.Image;
+                slide.Image = null;
+                if (bmp is not null)
+                    Dispatcher.UIThread.Post(bmp.Dispose, DispatcherPriority.Background);
+            }
+        }
+
+        private void NotifySlideChanged()
+        {
+            OnPropertyChanged(nameof(CurrentImage));
+            OnPropertyChanged(nameof(HasNoImage));
+            OnPropertyChanged(nameof(CurrentAlt));
+            OnPropertyChanged(nameof(CounterText));
+            OnPropertyChanged(nameof(StatusText));
+        }
+
+        private void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    }
+
+    public sealed class GallerySlideItem
+    {
+        public GallerySlideItem(string url, string alt)
+        {
+            Url = url;
+            Alt = alt;
+        }
+
+        public string Url { get; }
+        public string Alt { get; }
+        public Bitmap? Image { get; set; }
+        public bool IsLoading { get; set; }
+        public bool Failed { get; set; }
+    }
+
+    public sealed class GalleryDotItem : INotifyPropertyChanged
+    {
+        private static readonly IBrush ActiveBrush = SolidColorBrush.Parse("#FF961B");
+        private static readonly IBrush InactiveBrush = SolidColorBrush.Parse("#40FFFFFF");
+
+        private bool _isActive;
+
+        public GalleryDotItem(GallerySegment owner, int index, bool isActive)
+        {
+            Owner = owner;
+            Index = index;
+            _isActive = isActive;
+        }
+
+        public GallerySegment Owner { get; }
+        public int Index { get; }
+
+        public bool IsActive
+        {
+            get => _isActive;
+            set
+            {
+                if (_isActive == value)
+                    return;
+
+                _isActive = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsActive)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DotWidth)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DotBrush)));
+            }
+        }
+
+        public double DotWidth => _isActive ? 22 : 8;
+        public IBrush DotBrush => _isActive ? ActiveBrush : InactiveBrush;
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+    }
+
     public partial class Modpage : UserControl
     {
         private const string SiteBaseUrl = "https://exp.brmm.ovh";
@@ -127,6 +346,7 @@ namespace BRMM_EXPER.Models.Pages
         private const string OrgIconCdnBaseUrl = "https://cdn.brmm.ovh/BRMM-Organisations";
         private const int ModIconDecodeWidth = 156;
         private const int AvatarDecodeWidth = 72;
+        private const int GalleryDecodeWidth = 1280;
         private const long MaxRemoteImageBytes = 10 * 1024 * 1024;
         private static readonly TimeSpan DiskCacheTtl = TimeSpan.FromDays(7);
 
@@ -137,7 +357,15 @@ namespace BRMM_EXPER.Models.Pages
         private static readonly HttpClient SharedHttpClient = CreateHttpClient();
 
         private static readonly Regex HtmlImgRegex = new(
-            @"<img\b[^>]*?\bsrc\s*=\s*(?:""([^""]+)""|'([^']+)'|([^\s>]+))[^>]*>",
+            @"<img\b[^>]*?>",
+            RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+        private static readonly Regex AnySrcAttrRegex = new(
+            @"\bsrc\s*=\s*(?:""([^""]+)""|'([^']+)'|([^\s>]+))",
+            RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+        private static readonly Regex AnyAltAttrRegex = new(
+            @"\balt\s*=\s*(?:""([^""]*)""|'([^']*)')",
             RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         private static readonly Regex HtmlHrRegex = new(
@@ -152,13 +380,31 @@ namespace BRMM_EXPER.Models.Pages
             @"!\[([^\]]*)\]\(([^)\r\n]+)\)",
             RegexOptions.Compiled);
 
+        private static readonly Regex MarkdownGalleryImageRegex = new(
+            @"!\[([^\]]*)\]\(([^)\s]+)(?:\s+""[^""]*"")?\)",
+            RegexOptions.Compiled);
+
+        private static readonly Regex MarkdownImageLinkRegex = new(
+            @"\[([^\]]*)\]\(((?:https?://|//|/)[^)\s]+?\.(?:png|jpe?g|webp|gif)(?:\?[^)\s]*)?)\)",
+            RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+        private static readonly Regex BareImageUrlRegex = new(
+            @"https?://\S+?\.(?:png|jpe?g|webp|gif)(?:\?\S*)?",
+            RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+        private static readonly Regex InlineGalleryRegex = new(
+            @"^(?:\[gallery\]|:::gallery)([\s\S]*?)(?:\[/gallery\]|:::)$",
+            RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
         private string[] _knownLinkTypes = Array.Empty<string>();
         private CancellationTokenSource? _iconCts;
         private CancellationTokenSource? _contributorsCts;
+        private CancellationTokenSource? _descriptionCts;
         private Bitmap? _modIconBitmap;
         private Bitmap? _ownerAvatarBitmap;
         private List<ContributorItem> _memberItems = new();
         private List<ContributorItem> _betaTesterItems = new();
+        private readonly List<GallerySegment> _activeGalleries = new();
 
         public event EventHandler<ModCard_v>? InstallRequested;
 
@@ -209,6 +455,33 @@ namespace BRMM_EXPER.Models.Pages
                 await launcher.LaunchUriAsync(uri);
         }
 
+        private void OnGalleryPrevClick(object? sender, RoutedEventArgs e)
+        {
+            if ((sender as Control)?.DataContext is not GallerySegment gallery || _descriptionCts is null)
+                return;
+
+            gallery.Step(-1, LoadGalleryBitmapAsync, _descriptionCts.Token);
+        }
+
+        private void OnGalleryNextClick(object? sender, RoutedEventArgs e)
+        {
+            if ((sender as Control)?.DataContext is not GallerySegment gallery || _descriptionCts is null)
+                return;
+
+            gallery.Step(1, LoadGalleryBitmapAsync, _descriptionCts.Token);
+        }
+
+        private void OnGalleryDotClick(object? sender, RoutedEventArgs e)
+        {
+            if ((sender as Control)?.DataContext is not GalleryDotItem dot || _descriptionCts is null)
+                return;
+
+            dot.Owner.SelectIndex(dot.Index, LoadGalleryBitmapAsync, _descriptionCts.Token);
+        }
+
+        private static Task<Bitmap?> LoadGalleryBitmapAsync(string url, CancellationToken ct) =>
+            LoadImageFromUrlOrCacheAsync(url, GalleryDecodeWidth, ct);
+
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
         {
             base.OnAttachedToVisualTree(e);
@@ -221,6 +494,7 @@ namespace BRMM_EXPER.Models.Pages
             base.OnDetachedFromVisualTree(e);
             ClearModIcon();
             ClearContributors();
+            ClearDescription();
         }
 
         private void Modpage_DataContextChanged(object? sender, EventArgs e)
@@ -271,8 +545,7 @@ namespace BRMM_EXPER.Models.Pages
                 TagsDisplayText.IsVisible = tagsDisplay.Length > 0;
             }
 
-            if (DescriptionViewer is not null)
-                DescriptionViewer.Markdown = PrepareDescriptionMarkdown(descriptionMarkdown);
+            SetDescriptionMarkdown(descriptionMarkdown);
 
             if (SupportedVersionsDisplayText is not null)
                 SupportedVersionsDisplayText.Text = supportedVersionsDisplay;
@@ -281,34 +554,309 @@ namespace BRMM_EXPER.Models.Pages
                 CreatedAtDisplayText.Text = createdAtDisplay;
         }
 
+        private void SetDescriptionMarkdown(string? rawMarkdown)
+        {
+            ClearDescription();
+
+            var cts = new CancellationTokenSource();
+            _descriptionCts = cts;
+
+            List<DescriptionSegment> segments = ParseDescriptionSegments(rawMarkdown ?? string.Empty);
+
+            if (DescriptionViewer is not null)
+            {
+                DescriptionViewer.Markdown = string.Empty;
+                DescriptionViewer.IsVisible = false;
+            }
+
+            if (DescriptionBlocksList is not null)
+            {
+                DescriptionBlocksList.ItemsSource = segments;
+                DescriptionBlocksList.IsVisible = segments.Count > 0;
+            }
+
+            foreach (GallerySegment gallery in segments.OfType<GallerySegment>())
+            {
+                _activeGalleries.Add(gallery);
+                _ = gallery.LoadSlideAsync(0, LoadGalleryBitmapAsync, cts.Token);
+            }
+        }
+
+        private void ClearDescription()
+        {
+            _descriptionCts?.Cancel();
+            _descriptionCts?.Dispose();
+            _descriptionCts = null;
+
+            if (DescriptionBlocksList is not null)
+            {
+                DescriptionBlocksList.ItemsSource = null;
+                DescriptionBlocksList.IsVisible = false;
+            }
+
+            foreach (GallerySegment gallery in _activeGalleries)
+                gallery.Dispose();
+            _activeGalleries.Clear();
+
+            if (DescriptionViewer is not null)
+                DescriptionViewer.Markdown = string.Empty;
+        }
+
+        private static List<DescriptionSegment> ParseDescriptionSegments(string raw)
+        {
+            var segments = new List<DescriptionSegment>();
+            if (string.IsNullOrWhiteSpace(raw))
+                return segments;
+
+            var mdBuffer = new StringBuilder();
+            var galleryBuffer = new List<string>();
+            string[] lines = raw.Replace("\r\n", "\n").Split('\n');
+
+            bool inCodeFence = false;
+            bool inGallery = false;
+            string galleryOpenTag = "[gallery]";
+
+            void FlushMarkdown()
+            {
+                string block = mdBuffer.ToString().Trim();
+                mdBuffer.Clear();
+                if (string.IsNullOrWhiteSpace(block))
+                    return;
+
+                string prepared = PrepareDescriptionMarkdown(block);
+                if (!string.IsNullOrWhiteSpace(prepared))
+                    segments.Add(new MarkdownSegment(prepared));
+            }
+
+            foreach (string line in lines)
+            {
+                string trimmed = line.Trim();
+
+                if (!inGallery &&
+                    (trimmed.StartsWith("```", StringComparison.Ordinal) ||
+                     trimmed.StartsWith("~~~", StringComparison.Ordinal)))
+                {
+                    inCodeFence = !inCodeFence;
+                    mdBuffer.AppendLine(line);
+                    continue;
+                }
+
+                if (inCodeFence)
+                {
+                    mdBuffer.AppendLine(line);
+                    continue;
+                }
+
+                if (!inGallery)
+                {
+                    Match inlineMatch = InlineGalleryRegex.Match(trimmed);
+                    if (inlineMatch.Success)
+                    {
+                        List<(string Src, string Alt)> inlineImages = ExtractGalleryImages(inlineMatch.Groups[1].Value);
+                        if (inlineImages.Count > 0)
+                        {
+                            FlushMarkdown();
+                            segments.Add(new GallerySegment(inlineImages));
+                            continue;
+                        }
+                    }
+
+                    if (trimmed.Equals("[gallery]", StringComparison.OrdinalIgnoreCase) ||
+                        trimmed.Equals(":::gallery", StringComparison.OrdinalIgnoreCase))
+                    {
+                        inGallery = true;
+                        galleryOpenTag = trimmed;
+                        galleryBuffer.Clear();
+                        continue;
+                    }
+
+                    mdBuffer.AppendLine(line);
+                    continue;
+                }
+
+                bool isCloseTag =
+                    (galleryOpenTag.Equals("[gallery]", StringComparison.OrdinalIgnoreCase) &&
+                     trimmed.Equals("[/gallery]", StringComparison.OrdinalIgnoreCase)) ||
+                    (galleryOpenTag.Equals(":::gallery", StringComparison.OrdinalIgnoreCase) &&
+                     trimmed.Equals(":::", StringComparison.OrdinalIgnoreCase));
+
+                if (isCloseTag)
+                {
+                    inGallery = false;
+                    string galleryRaw = string.Join('\n', galleryBuffer);
+                    List<(string Src, string Alt)> images = ExtractGalleryImages(galleryRaw);
+
+                    if (images.Count > 0)
+                    {
+                        FlushMarkdown();
+                        segments.Add(new GallerySegment(images));
+                    }
+                    else
+                    {
+                        mdBuffer.AppendLine(galleryOpenTag);
+                        foreach (string gLine in galleryBuffer)
+                            mdBuffer.AppendLine(gLine);
+                        mdBuffer.AppendLine(trimmed);
+                    }
+
+                    galleryBuffer.Clear();
+                    continue;
+                }
+
+                galleryBuffer.Add(line);
+            }
+
+            if (inGallery)
+            {
+                mdBuffer.AppendLine(galleryOpenTag);
+                foreach (string gLine in galleryBuffer)
+                    mdBuffer.AppendLine(gLine);
+            }
+
+            FlushMarkdown();
+            return segments;
+        }
+
+        private static List<(string Src, string Alt)> ExtractGalleryImages(string blockText)
+        {
+            var images = new List<(string Src, string Alt)>();
+            var seenUrls = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            void TryAdd(string rawSrc, string rawAlt)
+            {
+                string decoded = WebUtility.HtmlDecode(rawSrc).Trim();
+                string normalized = NormalizeMarkdownImageUrl(decoded);
+                if (!Uri.TryCreate(normalized, UriKind.Absolute, out Uri? uri) ||
+                    (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+                    return;
+
+                if (!seenUrls.Add(normalized))
+                    return;
+
+                string alt = WebUtility.HtmlDecode(rawAlt).Trim();
+                images.Add((normalized, string.IsNullOrEmpty(alt) ? "Gallery image" : alt));
+            }
+
+            foreach (Match m in MarkdownGalleryImageRegex.Matches(blockText))
+                TryAdd(m.Groups[2].Value, m.Groups[1].Value);
+
+            foreach (Match m in HtmlImgRegex.Matches(blockText))
+            {
+                Match srcMatch = AnySrcAttrRegex.Match(m.Value);
+                if (!srcMatch.Success)
+                    continue;
+
+                string src = srcMatch.Groups[1].Success ? srcMatch.Groups[1].Value
+                    : srcMatch.Groups[2].Success ? srcMatch.Groups[2].Value
+                    : srcMatch.Groups[3].Value;
+
+                Match altMatch = AnyAltAttrRegex.Match(m.Value);
+                string alt = altMatch.Success
+                    ? (altMatch.Groups[1].Success ? altMatch.Groups[1].Value : altMatch.Groups[2].Value)
+                    : "Gallery image";
+
+                TryAdd(src, alt);
+            }
+
+            if (images.Count == 0)
+            {
+                foreach (Match m in MarkdownImageLinkRegex.Matches(blockText))
+                    TryAdd(m.Groups[2].Value, m.Groups[1].Value);
+            }
+
+            if (images.Count == 0)
+            {
+                foreach (Match m in BareImageUrlRegex.Matches(blockText))
+                    TryAdd(m.Value, "Gallery image");
+            }
+
+            return images;
+        }
+
         private static string PrepareDescriptionMarkdown(string? raw)
         {
             if (string.IsNullOrWhiteSpace(raw))
                 return string.Empty;
 
-            string text = raw;
+            // Zachowujemy bloki kodu (``` / ~~~) bez modyfikacji HTML wewnątrz
+            string[] lines = raw.Replace("\r\n", "\n").Split('\n');
+            var result = new StringBuilder(raw.Length);
+            var textChunk = new StringBuilder();
+            bool inCodeFence = false;
 
-            text = HtmlImgRegex.Replace(text, match =>
+            string TransformChunk(string chunk)
             {
-                string src = match.Groups[1].Success ? match.Groups[1].Value
-                    : match.Groups[2].Success ? match.Groups[2].Value
-                    : match.Groups[3].Value;
-                return $"\n\n![image]({NormalizeMarkdownImageUrl(src)})\n\n";
-            });
+                if (string.IsNullOrEmpty(chunk))
+                    return string.Empty;
 
-            text = HtmlHrRegex.Replace(text, "\n\n---\n\n");
-            text = HtmlBrRegex.Replace(text, "  \n");
+                string text = HtmlImgRegex.Replace(chunk, match =>
+                {
+                    Match srcMatch = AnySrcAttrRegex.Match(match.Value);
+                    if (!srcMatch.Success)
+                        return match.Value;
 
-            text = MarkdownImageHelper.ToMarkdownImages(text);
+                    string src = srcMatch.Groups[1].Success ? srcMatch.Groups[1].Value
+                        : srcMatch.Groups[2].Success ? srcMatch.Groups[2].Value
+                        : srcMatch.Groups[3].Value;
 
-            text = MarkdownImageRegex.Replace(text, match =>
+                    Match altMatch = AnyAltAttrRegex.Match(match.Value);
+                    string alt = altMatch.Success
+                        ? WebUtility.HtmlDecode(altMatch.Groups[1].Success ? altMatch.Groups[1].Value : altMatch.Groups[2].Value)
+                            .Replace("[", string.Empty)
+                            .Replace("]", string.Empty)
+                            .Trim()
+                        : "image";
+
+                    if (string.IsNullOrEmpty(alt))
+                        alt = "image";
+
+                    return $"\n\n![{alt}]({NormalizeMarkdownImageUrl(WebUtility.HtmlDecode(src))})\n\n";
+                });
+
+                text = HtmlHrRegex.Replace(text, "\n\n---\n\n");
+                text = HtmlBrRegex.Replace(text, "  \n");
+                text = MarkdownImageHelper.ToMarkdownImages(text);
+                text = MarkdownImageRegex.Replace(text, match =>
+                {
+                    string alt = match.Groups[1].Value;
+                    string url = NormalizeMarkdownImageUrl(match.Groups[2].Value);
+                    return $"![{alt}]({url})";
+                });
+
+                return text;
+            }
+
+            foreach (string line in lines)
             {
-                string alt = match.Groups[1].Value;
-                string url = NormalizeMarkdownImageUrl(match.Groups[2].Value);
-                return $"![{alt}]({url})";
-            });
+                string trimmed = line.Trim();
+                if (trimmed.StartsWith("```", StringComparison.Ordinal) ||
+                    trimmed.StartsWith("~~~", StringComparison.Ordinal))
+                {
+                    if (!inCodeFence)
+                    {
+                        result.Append(TransformChunk(textChunk.ToString()));
+                        textChunk.Clear();
+                        inCodeFence = true;
+                        result.AppendLine(line);
+                    }
+                    else
+                    {
+                        inCodeFence = false;
+                        result.AppendLine(line);
+                    }
+                    continue;
+                }
 
-            return text;
+                if (inCodeFence)
+                    result.AppendLine(line);
+                else
+                    textChunk.AppendLine(line);
+            }
+
+            if (textChunk.Length > 0)
+                result.Append(TransformChunk(textChunk.ToString()));
+
+            return result.ToString().Trim();
         }
 
         private static string NormalizeMarkdownImageUrl(string rawUrl)
@@ -319,7 +867,10 @@ namespace BRMM_EXPER.Models.Pages
             else if (url.StartsWith('/'))
                 url = SiteBaseUrl + url;
 
-            return url.Replace(" ", "%20");
+            return url
+                .Replace(" ", "%20")
+                .Replace("(", "%28")
+                .Replace(")", "%29");
         }
 
         private void UpdateLinks(string[]? links)

@@ -9,6 +9,7 @@
         xmlns:models="using:BRMM_EXPER.Models"
         xmlns:pages="using:BRMM_EXPER.Models.Pages"
         xmlns:subpage="using:BRMM_EXPER.Models.SubPage"
+        xmlns:views="using:BRMM_EXPER.Views"
         x:Class="BRMM_EXPER.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/brmm.ico"
@@ -18,12 +19,30 @@
         TransparencyLevelHint="Transparent"
         Background="Transparent"
         MinWidth="900"
-        MinHeight="900"
-        >
+        MinHeight="900">
 
     <Design.DataContext>
         <vm:MainViewModel />
     </Design.DataContext>
+
+    <Window.Styles>
+        <Style Selector="Button.DownloadStatusBtn">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.DownloadStatusBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#1B1B24" />
+        </Style>
+        <Style Selector="Button.DownloadStatusBtn:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#14141B" />
+        </Style>
+    </Window.Styles>
 
     <Border Background="Black"
             CornerRadius="13"
@@ -90,7 +109,7 @@
 
                         <Button Grid.Row="1"
                                 Classes="SidebarButton"
-                                VerticalAlignment="Bottom" x:Name="CreateModpackButton" >
+                                VerticalAlignment="Bottom" x:Name="CreateModpackButton">
                             <PathIcon Width="26"
                                       Height="36"
                                       Foreground="#FFFFFF"
@@ -103,40 +122,51 @@
                     <Border Grid.Row="0" Background="#101013" CornerRadius="0,13,13,0" Padding="0,0,5,0" PointerPressed="TitleBar_PointerPressed">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right" Spacing="5">
 
-                            <!-- Download progress indicator (hidden until a download or launch is in progress) -->
-                            <StackPanel x:Name="DownloadIndicator"
-                                        IsVisible="False"
-                                        VerticalAlignment="Center"
-                                        Orientation="Horizontal"
-                                        Spacing="10"
-                                        Margin="0,0,8,0">
-                                <PathIcon x:Name="DownloadIndicatorIcon"
-                                          Width="22"
-                                          Height="22"
-                                          Foreground="#FFFFFF"
-                                          VerticalAlignment="Center"
-                                          HorizontalAlignment="Center"
-                                          Data="M11.63,15.51q-0.17-0.06-0.32-0.21L7.7,11.7Q7.4,11.4 7.41,11T7.7,10.3Q8,10 8.41,9.99q0.41-0.01 0.71,0.29L11,12.15V5q0-0.43 0.29-0.71T12,4t0.71,0.29T13,5v7.15l1.88-1.88q0.3-0.3 0.71-0.29T16.3,10.3q0.27,0.3 0.29,0.7T16.3,11.7l-3.6,3.6q-0.15,0.15-0.33,0.21T12,15.58t-0.38-0.06ZM6,20q-0.82,0-1.41-0.59T4,18V16q0-0.43 0.29-0.71T5,15t0.71,0.29T6,16v2H18V16q0-0.43 0.29-0.71T19,15t0.71,0.29T20,16v2q0,0.82-0.59,1.41T18,20H6Z" />
-                                <StackPanel Orientation="Vertical"
+                            <!-- Clickable status / download indicator (ProgressBar stretches to match text width) -->
+                            <Button x:Name="DownloadIndicator"
+                                    Classes="DownloadStatusBtn"
+                                    IsVisible="False"
+                                    Click="OnDownloadIndicatorClick">
+                                <StackPanel Orientation="Horizontal"
                                             VerticalAlignment="Center"
-                                            Spacing="4">
-                                    <ProgressBar x:Name="DownloadProgressBar"
-                                                 Minimum="0"
-                                                 Maximum="100"
-                                                 Value="0"
-                                                 Width="200"
-                                                 Height="6"
-                                                 VerticalAlignment="Center"
-                                                 IsVisible="False" />
-                                    <TextBlock x:Name="DownloadStatusText"
-                                               Text="Ready"
-                                               FontSize="12"
-                                               Foreground="#CCC"
-                                               HorizontalAlignment="Left"
-                                               VerticalAlignment="Center"
-                                               FontWeight="Heavy" />
+                                            Spacing="10">
+                                    <PathIcon x:Name="DownloadIndicatorIcon"
+                                              Width="22"
+                                              Height="22"
+                                              Foreground="#FFFFFF"
+                                              VerticalAlignment="Center"
+                                              HorizontalAlignment="Center"
+                                              Data="M11.63,15.51q-0.17-0.06-0.32-0.21L7.7,11.7Q7.4,11.4 7.41,11T7.7,10.3Q8,10 8.41,9.99q0.41-0.01 0.71,0.29L11,12.15V5q0-0.43 0.29-0.71T12,4t0.71,0.29T13,5v7.15l1.88-1.88q0.3-0.3 0.71-0.29T16.3,10.3q0.27,0.3 0.29,0.7T16.3,11.7l-3.6,3.6q-0.15,0.15-0.33,0.21T12,15.58t-0.38-0.06ZM6,20q-0.82,0-1.41-0.59T4,18V16q0-0.43 0.29-0.71T5,15t0.71,0.29T6,16v2H18V16q0-0.43 0.29-0.71T19,15t0.71,0.29T20,16v2q0,0.82-0.59,1.41T18,20H6Z" />
+                                    <StackPanel Orientation="Vertical"
+                                                VerticalAlignment="Center"
+                                                HorizontalAlignment="Left"
+                                                Spacing="4">
+                                        <ProgressBar x:Name="DownloadProgressBar"
+                                                     Minimum="0"
+                                                     Maximum="100"
+                                                     Value="0"
+                                                     MinWidth="0"
+                                                     Height="6"
+                                                     HorizontalAlignment="Stretch"
+                                                     VerticalAlignment="Center"
+                                                     IsVisible="False" />
+                                        <TextBlock x:Name="DownloadStatusText"
+                                                   Text="Ready"
+                                                   FontSize="12"
+                                                   Foreground="#CCC"
+                                                   HorizontalAlignment="Left"
+                                                   VerticalAlignment="Center"
+                                                   FontWeight="Heavy" />
+                                    </StackPanel>
+                                    <PathIcon x:Name="DownloadDropdownChevron"
+                                              IsVisible="False"
+                                              Width="12"
+                                              Height="12"
+                                              Foreground="#9CA3AF"
+                                              VerticalAlignment="Center"
+                                              Data="M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z" />
                                 </StackPanel>
-                            </StackPanel>
+                            </Button>
 
                             <!-- Back button -->
                             <Button Classes="SidebarButton" Height="55" Width="35" x:Name="BackButton" ToolTip.Tip="Go back to previous page">
@@ -189,12 +219,212 @@
                     </Border>
                 </Grid>
             </Grid>
+
             <Grid>
                 <subpage:CreateModpack x:Name="CreateModpackPage"/>
-                 <subpage:AddModToModpack x:Name="AddModToModpackPage" IsVisible="False"/>
+                <subpage:AddModToModpack x:Name="AddModToModpackPage" IsVisible="False"/>
                 <subpage:Setup x:Name="SetupPage"/>
             </Grid>
-                     <Border Background="Transparent"
+
+            <!-- Click-outside backdrop for Download Details Dropdown -->
+            <Border x:Name="DownloadDetailsBackdrop"
+                    IsVisible="False"
+                    Background="Transparent"
+                    ZIndex="940"
+                    PointerPressed="OnDownloadDetailsBackdropPressed" />
+
+            <!-- Download / Modpack Load Details Dropdown -->
+            <Border x:Name="DownloadDetailsPopup"
+                    IsVisible="False"
+                    ZIndex="950"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Margin="0,78,22,0"
+                    Width="440"
+                    MaxHeight="580"
+                    Background="#0F0F13"
+                    BorderThickness="0"
+                    CornerRadius="14"
+                    Padding="18"
+                    BoxShadow="0 16 40 0 #E0000000">
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" RowSpacing="12">
+                    <!-- Header -->
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <StackPanel Grid.Column="0" Spacing="3">
+                            <TextBlock x:Name="PopupModpackTitleText"
+                                       Text="Loading Modpack"
+                                       FontSize="17"
+                                       FontWeight="Bold"
+                                       Foreground="#FFFFFF"
+                                       TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="PopupOverallStatusText"
+                                       Text="Preparing..."
+                                       FontSize="12.5"
+                                       Foreground="#9CA3AF"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+
+                        <Button Grid.Column="1"
+                                x:Name="CloseDownloadPopupButton"
+                                Width="30"
+                                Height="30"
+                                CornerRadius="15"
+                                Background="#16161C"
+                                BorderThickness="0"
+                                Padding="0"
+                                HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                VerticalAlignment="Top"
+                                Cursor="Hand">
+                            <PathIcon Width="11"
+                                      Height="11"
+                                      Foreground="#E4E4E7"
+                                      Data="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/>
+                        </Button>
+                    </Grid>
+
+                    <Border Grid.Row="1" Height="1" Background="#1E1E26" />
+
+                    <!-- Steps Pipeline -->
+                    <Border Grid.Row="2"
+                            Background="#09090C"
+                            BorderThickness="0"
+                            CornerRadius="11"
+                            Padding="14,12">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Steps"
+                                       FontSize="13.5"
+                                       FontWeight="Bold"
+                                       Foreground="#F4F4F5"/>
+                            <ItemsControl x:Name="PopupStepsList">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Spacing="7"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="views:ModpackStepItem">
+                                        <Grid ColumnDefinitions="Auto,*,Auto"
+                                              ColumnSpacing="9"
+                                              IsVisible="{Binding IsVisible}">
+                                            <Border Grid.Column="0"
+                                                    Width="8"
+                                                    Height="8"
+                                                    CornerRadius="4"
+                                                    Background="{Binding StatusBrush}"
+                                                    VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding Title}"
+                                                       FontSize="13"
+                                                       FontWeight="{Binding TitleWeight}"
+                                                       Foreground="{Binding TitleBrush}"
+                                                       VerticalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Grid.Column="2"
+                                                       Text="{Binding DetailText}"
+                                                       FontSize="12"
+                                                       Foreground="#9CA3AF"
+                                                       VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Mods Section Header -->
+                    <StackPanel Grid.Row="3"
+                                Orientation="Horizontal"
+                                Spacing="8"
+                                VerticalAlignment="Center">
+                        <TextBlock Text="Mods"
+                                   FontSize="14"
+                                   FontWeight="Bold"
+                                   Foreground="#F4F4F5"
+                                   VerticalAlignment="Center"/>
+                        <Border CornerRadius="6"
+                                Background="#17171E"
+                                Padding="8,2"
+                                VerticalAlignment="Center">
+                            <TextBlock x:Name="PopupModsCountText"
+                                       Text="0"
+                                       FontSize="11.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="#9CA3AF"/>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Per-mod live status list -->
+                    <ScrollViewer Grid.Row="4"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl x:Name="PopupModsList">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="6"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="views:ModpackProgressItem">
+                                    <Border Background="#09090C"
+                                            BorderThickness="0"
+                                            CornerRadius="10"
+                                            Padding="12,10">
+                                        <Grid RowDefinitions="Auto,Auto" RowSpacing="7">
+                                            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                                <TextBlock Grid.Column="0"
+                                                           Text="{Binding DisplayName}"
+                                                           FontSize="13"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{Binding TitleForeground}"
+                                                           VerticalAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <Border Grid.Column="1"
+                                                        Background="{Binding BadgeBackground}"
+                                                        CornerRadius="7"
+                                                        Padding="8,3"
+                                                        VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding StatusText}"
+                                                               FontSize="11.5"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="{Binding StatusForeground}"/>
+                                                </Border>
+                                            </Grid>
+                                            <ProgressBar Grid.Row="1"
+                                                         IsIndeterminate="{Binding IsIndeterminate}"
+                                                         Minimum="0"
+                                                         Maximum="100"
+                                                         Value="{Binding ProgressPercent}"
+                                                         MinWidth="0"
+                                                         Height="4"
+                                                         CornerRadius="2"
+                                                         Foreground="{Binding ProgressForeground}"
+                                                         Background="#16161C"
+                                                         HorizontalAlignment="Stretch"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- Error banner (visible only on failure) -->
+                    <Border Grid.Row="5"
+                            x:Name="PopupErrorBanner"
+                            IsVisible="False"
+                            Background="#241014"
+                            BorderThickness="0"
+                            CornerRadius="9"
+                            Padding="12,8">
+                        <TextBlock x:Name="PopupErrorText"
+                                   FontSize="12"
+                                   Foreground="#FCA5A5"
+                                   TextWrapping="Wrap"/>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <Border Background="Transparent"
                     Width="8"
                     HorizontalAlignment="Left"
                     VerticalAlignment="Stretch"

@@ -1,4 +1,11 @@
 using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
@@ -9,11 +16,21 @@ namespace BRMM_EXPER.Models.Pages
 {
     public partial class Settings : UserControl
     {
+        private static readonly JsonSerializerOptions CacheJsonOptions = new()
+        {
+            PropertyNameCaseInsensitive = true
+        };
+
+        private static readonly string AppDirectory = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "BRMM");
+
         private readonly ConfigManager _configManager = new();
         private BRMM_Config? _config;
         private readonly string _version = BrmmCoreConfig.GetVersion();
         private bool _eventsAssigned;
         private bool _isUpdatingUi;
+        private bool _isClearingCache;
 
         public event EventHandler<BRMM_Config>? ConfigChanged;
         public event EventHandler<string>? HomeVariantChanged;
@@ -26,12 +43,21 @@ namespace BRMM_EXPER.Models.Pages
             SelectHomeVariant(AppSettings.HomeVariant);
         }
 
+        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+        {
+            base.OnPropertyChanged(change);
+
+            if (change.Property == IsVisibleProperty && IsVisible && !_isClearingCache)
+                _ = RefreshCacheSummaryAsync();
+        }
+
         public void UpdateEverything()
         {
             _config = _configManager.ReloadConfig();
             if (_config is null)
             {
                 UpdateAccountUi();
+                _ = RefreshCacheSummaryAsync();
                 return;
             }
 
@@ -40,6 +66,7 @@ namespace BRMM_EXPER.Models.Pages
             UpdateUi();
             SetupPage_f();
             AppSettings.Publish(_config);
+            _ = RefreshCacheSummaryAsync();
         }
 
         public void SelectHomeVariant(string? styleOrVariant)
@@ -77,7 +104,6 @@ namespace BRMM_EXPER.Models.Pages
             if (IsSignedIn() && _config?.User is { } user)
             {
                 AccountStatusText.Text = $"Signed in as: {user.Username}";
-
                 ManageAccountButton.Content = "Sign out";
             }
             else
@@ -127,7 +153,214 @@ namespace BRMM_EXPER.Models.Pages
             HomeScreenStyleComboBox.SelectionChanged += OnHomeScreenStyleChanged;
             GamePathTextBox.TextChanged += OnGamePathChanged;
             BrowseGamePathButton.Click += OnBrowseGamePathClick;
+            ClearCacheButton.Click += OnClearCacheClick;
         }
+
+        private async Task RefreshCacheSummaryAsync()
+        {
+            if (_isClearingCache)
+                return;
+
+            try
+            {
+                long cachedBytes = await Task.Run(ScanCacheBytes);
+                if (_isClearingCache)
+                    return;
+
+                ClearCacheStatusText.Text = $"Clear cache ({FormatGigabytes(cachedBytes)})";
+            }
+            catch
+            {
+                ClearCacheStatusText.Text = "Clear cache";
+            }
+        }
+
+        private async void OnClearCacheClick(object? sender, RoutedEventArgs e)
+        {
+            if (_isClearingCache)
+                return;
+
+            _isClearingCache = true;
+            ClearCacheButton.IsEnabled = false;
+            ClearCacheButton.Content = "Clearing...";
+            ClearCacheStatusText.Text = "Clearing cache...";
+
+            try
+            {
+                CacheClearResult result = await Task.Run(ClearCacheCore);
+                ModCard.ClearFailedImageCache();
+
+                string savedGb = FormatGigabytes(result.FreedBytes);
+                ClearCacheStatusText.Text = $"Clear cache — {savedGb} saved";
+                DevLog.Success($"Cleared cache: {savedGb} saved (kept {result.KeptLocalFiles} LOCAL& mod(s)).");
+            }
+            catch (Exception ex)
+            {
+                ClearCacheStatusText.Text = $"Failed to clear cache: {ex.Message}";
+                DevLog.Error(ex, "Failed clearing cache");
+            }
+            finally
+            {
+                _isClearingCache = false;
+                ClearCacheButton.Content = "Clear Cache";
+                ClearCacheButton.IsEnabled = true;
+            }
+        }
+
+        private static long ScanCacheBytes()
+        {
+            string modsDir = Path.Combine(AppDirectory, "Mods");
+            string imagesDir = Path.Combine(AppDirectory, "Cache", "Images");
+
+            long totalBytes = 0;
+
+            if (Directory.Exists(modsDir))
+            {
+                foreach (string file in Directory.EnumerateFiles(modsDir, "*", SearchOption.TopDirectoryOnly))
+                {
+                    string name = Path.GetFileName(file);
+                    if (name.StartsWith("LOCAL&", StringComparison.OrdinalIgnoreCase))
+                        continue;
+
+                    try { totalBytes += new FileInfo(file).Length; } catch { }
+                }
+            }
+
+            if (Directory.Exists(imagesDir))
+            {
+                foreach (string file in Directory.EnumerateFiles(imagesDir, "*", SearchOption.AllDirectories))
+                {
+                    try { totalBytes += new FileInfo(file).Length; } catch { }
+                }
+            }
+
+            return totalBytes;
+        }
+
+        private static CacheClearResult ClearCacheCore()
+        {
+            string modsDir = Path.Combine(AppDirectory, "Mods");
+            string cacheConfigPath = Path.Combine(AppDirectory, "mods.config");
+            string imagesDir = Path.Combine(AppDirectory, "Cache", "Images");
+
+            int keptLocalFiles = 0;
+            long freedBytes = 0;
+
+            if (Directory.Exists(modsDir))
+            {
+                foreach (string file in Directory.EnumerateFiles(modsDir, "*", SearchOption.TopDirectoryOnly).ToArray())
+                {
+                    string name = Path.GetFileName(file);
+                    if (name.StartsWith("LOCAL&", StringComparison.OrdinalIgnoreCase))
+                    {
+                        keptLocalFiles++;
+                        continue;
+                    }
+
+                    if (TryDeleteCachedFile(file, out long bytes))
+                        freedBytes += bytes;
+                }
+
+                foreach (string dir in Directory.EnumerateDirectories(modsDir, ".brmm-staging-*", SearchOption.TopDirectoryOnly).ToArray())
+                {
+                    TryDeleteDirectory(dir);
+                }
+            }
+
+            if (File.Exists(cacheConfigPath))
+            {
+                try
+                {
+                    List<ModCacheEntry>? entries = JsonSerializer.Deserialize<List<ModCacheEntry>>(
+                        File.ReadAllText(cacheConfigPath), CacheJsonOptions);
+
+                    List<ModCacheEntry> localEntries = entries?
+                        .Where(e => !string.IsNullOrWhiteSpace(e.Modid) &&
+                                    e.Modid.StartsWith("LOCAL&", StringComparison.OrdinalIgnoreCase))
+                        .ToList() ?? new List<ModCacheEntry>();
+
+                    if (localEntries.Count == 0)
+                    {
+                        if (TryDeleteCachedFile(cacheConfigPath, out long bytes))
+                            freedBytes += bytes;
+                    }
+                    else if (entries is not null && localEntries.Count != entries.Count)
+                    {
+                        File.WriteAllText(cacheConfigPath, JsonSerializer.Serialize(localEntries, CacheJsonOptions));
+                    }
+                }
+                catch
+                {
+                    if (TryDeleteCachedFile(cacheConfigPath, out long bytes))
+                        freedBytes += bytes;
+                }
+            }
+
+            if (Directory.Exists(imagesDir))
+            {
+                foreach (string file in Directory.EnumerateFiles(imagesDir, "*", SearchOption.AllDirectories).ToArray())
+                {
+                    if (TryDeleteCachedFile(file, out long bytes))
+                        freedBytes += bytes;
+                }
+            }
+
+            return new CacheClearResult(keptLocalFiles, freedBytes);
+        }
+
+        private static bool TryDeleteCachedFile(string path, out long fileBytes)
+        {
+            fileBytes = 0;
+            try
+            {
+                if (!File.Exists(path))
+                    return false;
+
+                fileBytes = new FileInfo(path).Length;
+                FileAttributes attrs = File.GetAttributes(path);
+                if ((attrs & FileAttributes.ReadOnly) != 0)
+                    File.SetAttributes(path, attrs & ~FileAttributes.ReadOnly);
+
+                File.Delete(path);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                DevLog.Warn($"Could not delete cached file '{path}': {ex.Message}");
+                return false;
+            }
+        }
+
+        private static void TryDeleteDirectory(string path)
+        {
+            try
+            {
+                if (!Directory.Exists(path))
+                    return;
+
+                foreach (string file in Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories))
+                {
+                    try
+                    {
+                        FileAttributes attrs = File.GetAttributes(file);
+                        if ((attrs & FileAttributes.ReadOnly) != 0)
+                            File.SetAttributes(file, attrs & ~FileAttributes.ReadOnly);
+                    }
+                    catch { }
+                }
+
+                Directory.Delete(path, recursive: true);
+            }
+            catch
+            {
+                // Ignore locked temp directory
+            }
+        }
+
+        private static string FormatGigabytes(long bytes) =>
+            string.Create(CultureInfo.InvariantCulture, $"{bytes / (1024.0 * 1024.0 * 1024.0):0.00} GB");
+
+        private readonly record struct CacheClearResult(int KeptLocalFiles, long FreedBytes);
 
         private void OnManageAccountClick(object? sender, RoutedEventArgs e)
         {

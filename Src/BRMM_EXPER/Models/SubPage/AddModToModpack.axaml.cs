@@ -8,38 +8,102 @@ using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using BRMM_Core;
+using BRMM_EXPER.Functions;
 
 namespace BRMM_EXPER.Models.SubPage
 {
     public sealed class ModVersionOption
     {
         public int Type { get; }
+        public int? VersionId { get; }
         public int ModVersion { get; }
+        public DateTime? UpdatedAt { get; }
         public bool HasExplicitModVersion { get; }
         public string DisplayText { get; }
+        public string SubtitleText { get; }
 
-        public ModVersionOption(int type, int modVersion, string displayText, bool hasExplicitModVersion)
+        public ModVersionOption(
+            int type,
+            int? versionId,
+            int modVersion,
+            DateTime? updatedAt,
+            string displayText,
+            string subtitleText,
+            bool hasExplicitModVersion)
         {
             Type = type;
+            VersionId = versionId;
             ModVersion = modVersion;
+            UpdatedAt = updatedAt;
             DisplayText = displayText;
+            SubtitleText = subtitleText;
             HasExplicitModVersion = hasExplicitModVersion;
         }
 
         public static ModVersionOption FromVersionInfo(ModVersionInfo info)
         {
+            string typeText = info.Type == 2 ? "private" : "public";
             string versionName = string.IsNullOrWhiteSpace(info.Name)
-                ? $"v{info.ModVersion}"
+                ? (info.Type == 2 ? $"Private Version {info.Id}" : $"Public Version {info.Id}")
                 : info.Name;
+
+            string? ago = FormatRelativeTime(info.UpdatedAt);
+            string subtitle = ago is null
+                ? $"Type: {typeText}"
+                : $"Type: {typeText} - updated {ago}";
 
             return new ModVersionOption(
                 type: info.Type,
+                versionId: info.Id > 0 ? info.Id : null,
                 modVersion: info.ModVersion,
-                displayText: $"{versionName}",
+                updatedAt: info.UpdatedAt,
+                displayText: versionName,
+                subtitleText: subtitle,
                 hasExplicitModVersion: true);
         }
 
-        public override string ToString() => DisplayText;
+        private static string? FormatRelativeTime(DateTime? updatedAt)
+        {
+            if (!updatedAt.HasValue || updatedAt.Value == default || updatedAt.Value == DateTime.MinValue)
+                return null;
+
+            DateTime utc = updatedAt.Value.Kind == DateTimeKind.Unspecified
+                ? DateTime.SpecifyKind(updatedAt.Value, DateTimeKind.Utc)
+                : updatedAt.Value.ToUniversalTime();
+
+            TimeSpan diff = DateTime.UtcNow - utc;
+            if (diff.TotalSeconds < 60)
+                return "just now";
+
+            if (diff.TotalMinutes < 60)
+            {
+                int mins = (int)diff.TotalMinutes;
+                return mins == 1 ? "1 minute ago" : $"{mins} minutes ago";
+            }
+
+            if (diff.TotalHours < 24)
+            {
+                int hours = (int)diff.TotalHours;
+                return hours == 1 ? "1 hour ago" : $"{hours} hours ago";
+            }
+
+            if (diff.TotalDays < 30)
+            {
+                int days = (int)diff.TotalDays;
+                return days == 1 ? "1 day ago" : $"{days} days ago";
+            }
+
+            if (diff.TotalDays < 365)
+            {
+                int months = Math.Max(1, (int)(diff.TotalDays / 30));
+                return months == 1 ? "1 month ago" : $"{months} months ago";
+            }
+
+            int years = Math.Max(1, (int)(diff.TotalDays / 365));
+            return years == 1 ? "1 year ago" : $"{years} years ago";
+        }
+
+        public override string ToString() => $"{DisplayText} ({SubtitleText})";
     }
 
     public sealed class ModpackItem
@@ -97,7 +161,6 @@ namespace BRMM_EXPER.Models.SubPage
 
             try
             {
-                // 1. Local file path (for older modpacks)
                 if (!source.StartsWith("data:", StringComparison.OrdinalIgnoreCase) &&
                     source.Length <= 512 &&
                     File.Exists(source))
@@ -106,7 +169,6 @@ namespace BRMM_EXPER.Models.SubPage
                     return DecodeValidatedStream(fileStream);
                 }
 
-                // 2. Data URI or raw Base64 string (stored by CreateModpack)
                 string raw = source;
                 if (raw.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
                 {
@@ -150,28 +212,22 @@ namespace BRMM_EXPER.Models.SubPage
             if (bytes.Length < 12)
                 return false;
 
-            // PNG
             if (bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47)
                 return true;
 
-            // JPEG
             if (bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF)
                 return true;
 
-            // GIF
             if (bytes[0] == (byte)'G' && bytes[1] == (byte)'I' && bytes[2] == (byte)'F' && bytes[3] == (byte)'8')
                 return true;
 
-            // BMP
             if (bytes[0] == (byte)'B' && bytes[1] == (byte)'M')
                 return true;
 
-            // WebP ("RIFF"...."WEBP")
             if (bytes[0] == (byte)'R' && bytes[1] == (byte)'I' && bytes[2] == (byte)'F' && bytes[3] == (byte)'F' &&
                 bytes[8] == (byte)'W' && bytes[9] == (byte)'E' && bytes[10] == (byte)'B' && bytes[11] == (byte)'P')
                 return true;
 
-            // ICO
             if (bytes[0] == 0x00 && bytes[1] == 0x00 && bytes[2] == 0x01 && bytes[3] == 0x00)
                 return true;
 
@@ -183,6 +239,7 @@ namespace BRMM_EXPER.Models.SubPage
     {
         private string _applicationDirectory = string.Empty;
         private ModCard_v? _mod;
+        private string? _currentUserId;
         private List<ModpackItem> _currentItems = new();
 
         public event EventHandler? CloseRequested;
@@ -201,14 +258,37 @@ namespace BRMM_EXPER.Models.SubPage
             Open(applicationDirectory, mod);
         }
 
-        public void Open(string applicationDirectory, ModCard_v mod)
+        public AddModToModpack(string applicationDirectory, ModCard_v mod, BrmmUser? currentUser)
+        {
+            InitializeComponent();
+            WireEvents();
+            Open(applicationDirectory, mod, currentUser);
+        }
+
+        public void Open(string applicationDirectory, ModCard_v mod) =>
+            OpenInternal(applicationDirectory, mod);
+
+        public void Open(string applicationDirectory, ModCard_v mod, BrmmUser? currentUser)
+        {
+            _currentUserId = currentUser?.Id;
+            OpenInternal(applicationDirectory, mod);
+        }
+
+        public void Open(string applicationDirectory, ModCard_v mod, string? currentUserId)
+        {
+            _currentUserId = currentUserId;
+            OpenInternal(applicationDirectory, mod);
+        }
+
+        private void OpenInternal(string applicationDirectory, ModCard_v mod)
         {
             _applicationDirectory = applicationDirectory ?? throw new ArgumentNullException(nameof(applicationDirectory));
             _mod = mod ?? throw new ArgumentNullException(nameof(mod));
 
-            LoadVersions();
             ModpacksListBox.UnselectAll();
             LoadModpacks();
+            LoadVersions();
+            UpdateDoneButtonState();
             IsVisible = true;
         }
 
@@ -231,17 +311,59 @@ namespace BRMM_EXPER.Models.SubPage
             CloseButton.Click += OnCloseClick;
             DoneButton.Click += OnDoneClick;
             ModpacksListBox.SelectionChanged += OnSelectionChanged;
+            GameVersionComboBox.SelectionChanged += OnSelectionChanged;
+        }
+
+        private string? ResolveCurrentUserId()
+        {
+            if (!string.IsNullOrWhiteSpace(_currentUserId))
+                return _currentUserId;
+
+            try
+            {
+                return new ConfigManager().ReloadConfig()?.User?.Id;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private bool CanAccessPrivateVersion()
+        {
+            string? effectiveUserId = ResolveCurrentUserId();
+            if (string.IsNullOrWhiteSpace(effectiveUserId) || _mod is null)
+                return false;
+
+            string userId = effectiveUserId.Trim();
+
+            if (!string.IsNullOrWhiteSpace(_mod.Owner?.Id) &&
+                string.Equals(_mod.Owner.Id.Trim(), userId, StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            if (_mod.Members?.Any(m => m is not null && !string.IsNullOrWhiteSpace(m.Id) &&
+                string.Equals(m.Id.Trim(), userId, StringComparison.OrdinalIgnoreCase)) == true)
+                return true;
+
+            if (_mod.BetaTesters?.Any(t => t is not null && !string.IsNullOrWhiteSpace(t.Id) &&
+                string.Equals(t.Id.Trim(), userId, StringComparison.OrdinalIgnoreCase)) == true)
+                return true;
+
+            return false;
         }
 
         private void LoadVersions()
         {
             List<ModVersionOption> options;
+            bool allowPrivate = CanAccessPrivateVersion();
 
             if (_mod?.Versions is { Length: > 0 } versions)
             {
                 options = versions
-                    .Where(v => v is not null)
-                    .OrderBy(v => v.Type)
+                    .Where(v => v is not null && (v.Type != 2 || allowPrivate))
+                    .OrderBy(v => v.Type == 2 ? 1 : 0)
+                    .ThenByDescending(v => v.UpdatedAt ?? DateTime.MinValue)
+                    .ThenByDescending(v => v.Id)
                     .Select(ModVersionOption.FromVersionInfo)
                     .ToList();
             }
@@ -250,13 +372,16 @@ namespace BRMM_EXPER.Models.SubPage
                 int fallbackModVersion = _mod?.ModVersion ?? 0;
                 options = new List<ModVersionOption>
                 {
-                    new(0, fallbackModVersion, "Stable", hasExplicitModVersion: false),
-                    new(1, fallbackModVersion, "Unstable", hasExplicitModVersion: false)
+                    new(0, null, fallbackModVersion, null, "Public", "Type: public", hasExplicitModVersion: false)
                 };
             }
 
             GameVersionComboBox.ItemsSource = options;
             GameVersionComboBox.SelectedIndex = options.Count > 0 ? 0 : -1;
+            GameVersionComboBox.IsEnabled = options.Count > 0;
+
+            if (options.Count == 0)
+                ShowError("This mod has no public versions available for your account.");
         }
 
         private void LoadModpacks()
@@ -321,7 +446,10 @@ namespace BRMM_EXPER.Models.SubPage
 
         private void UpdateDoneButtonState()
         {
-            DoneButton.IsEnabled = _mod is not null && (ModpacksListBox.SelectedItems?.Count ?? 0) > 0;
+            ModVersionOption? selectedOption = GameVersionComboBox.SelectedItem as ModVersionOption;
+            DoneButton.IsEnabled = _mod is not null &&
+                                 selectedOption is not null &&
+                                 (ModpacksListBox.SelectedItems?.Count ?? 0) > 0;
         }
 
         private void OnDoneClick(object? sender, RoutedEventArgs e)
@@ -336,26 +464,48 @@ namespace BRMM_EXPER.Models.SubPage
             if (selected.Count == 0)
                 return;
 
+            if (GameVersionComboBox.SelectedItem is not ModVersionOption selectedOption)
+            {
+                ShowError("Select an available mod version.");
+                return;
+            }
+
             HideError();
 
-            ModVersionOption? selectedOption = GameVersionComboBox.SelectedItem as ModVersionOption;
-            int versionType = selectedOption?.Type ?? 0;
+            int versionType = selectedOption.Type;
+            int? versionId = selectedOption.VersionId;
 
             try
             {
                 foreach (ModpackItem item in selected)
                 {
-                    BrmmCoreStorage.AddMod(_applicationDirectory, item.Modpack, _mod, versionType);
+                    BrmmCoreStorage.AddMod(_applicationDirectory, item.Modpack, _mod, versionType, versionId);
 
-                    if (selectedOption is { HasExplicitModVersion: true } && !string.IsNullOrWhiteSpace(_mod.Identifier))
+                    if (selectedOption.HasExplicitModVersion && !string.IsNullOrWhiteSpace(_mod.Identifier))
                     {
                         ModpackMod? added = item.Modpack.ModList.FirstOrDefault(m =>
                             string.Equals(m.Modid, _mod.Identifier, StringComparison.OrdinalIgnoreCase));
 
-                        if (added is not null && added.ModVersion != selectedOption.ModVersion)
+                        if (added is not null)
                         {
-                            added.ModVersion = selectedOption.ModVersion;
-                            BrmmCoreStorage.SaveModpack(_applicationDirectory, item.Modpack);
+                            bool changed = false;
+                            if (added.ModVersion != selectedOption.ModVersion)
+                            {
+                                added.ModVersion = selectedOption.ModVersion;
+                                changed = true;
+                            }
+                            if (selectedOption.VersionId.HasValue && added.VersionId != selectedOption.VersionId)
+                            {
+                                added.VersionId = selectedOption.VersionId;
+                                changed = true;
+                            }
+                            if (selectedOption.UpdatedAt.HasValue && added.UpdatedAt != selectedOption.UpdatedAt)
+                            {
+                                added.UpdatedAt = selectedOption.UpdatedAt;
+                                changed = true;
+                            }
+                            if (changed)
+                                BrmmCoreStorage.SaveModpack(_applicationDirectory, item.Modpack);
                         }
                     }
                 }

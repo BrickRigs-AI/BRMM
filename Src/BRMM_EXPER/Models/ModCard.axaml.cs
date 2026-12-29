@@ -93,8 +93,9 @@ namespace BRMM_EXPER.Models
             public Task<CacheEntry?> Task { get; init; } = null!;
             public int Waiters { get; set; }
         }
+
         private static bool IsLocalModpack(ModCard_v mod) =>
-    mod.IsModpack && string.IsNullOrWhiteSpace(mod.PermamentUrl);
+            mod.IsModpack && string.IsNullOrWhiteSpace(mod.PermamentUrl);
 
         public ModCard()
         {
@@ -162,6 +163,8 @@ namespace BRMM_EXPER.Models
             if (DataContext is ModCard_v mod)
             {
                 IconFallbackText.Text = GetInitials(mod.Name);
+                TagsList.ItemsSource = BuildDisplayTags(mod);
+                UpdateLastUpdatedDisplay(mod);
 
                 ClearIcon();
                 ClearBanner();
@@ -198,10 +201,176 @@ namespace BRMM_EXPER.Models
                 if (DataContext is not null)
                     DevLog.Warn($"[MODCARD] Unexpected DataContext type: {DataContext.GetType().Name}");
 
+                TagsList.ItemsSource = null;
+                UpdateLastUpdatedDisplay(null);
                 AuthorLinkText.Cursor = Cursor.Default;
                 ClearIcon();
                 ClearBanner();
             }
+        }
+
+        private static List<string> BuildDisplayTags(ModCard_v mod)
+        {
+            var result = new List<string>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            if (mod.Tags is { Length: > 0 } tags)
+            {
+                for (int i = 0; i < tags.Length; i++)
+                {
+                    string? raw = tags[i];
+                    if (string.IsNullOrWhiteSpace(raw))
+                        continue;
+
+                    string trimmed = raw.Trim();
+                    if (trimmed.Contains("Latest", StringComparison.OrdinalIgnoreCase) ||
+                        trimmed.Contains("Leatest", StringComparison.OrdinalIgnoreCase))
+                    {
+                        trimmed = "Latest";
+                    }
+
+                    if (seen.Add(trimmed))
+                        result.Add(trimmed);
+                }
+            }
+
+            string? versionTag = BuildSupportedVersionTag(mod.SupportedVersions);
+            if (!string.IsNullOrWhiteSpace(versionTag) && seen.Add(versionTag))
+                result.Add(versionTag);
+
+            return result;
+        }
+
+        private static string? BuildSupportedVersionTag(string[]? supportedVersions)
+        {
+            if (supportedVersions is null || supportedVersions.Length == 0)
+                return null;
+
+            var items = new List<string>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            for (int i = 0; i < supportedVersions.Length; i++)
+            {
+                string? raw = supportedVersions[i];
+                if (string.IsNullOrWhiteSpace(raw))
+                    continue;
+
+                string[] parts = raw.Split(new[] { ',', ';', '/' }, StringSplitOptions.RemoveEmptyEntries);
+                for (int j = 0; j < parts.Length; j++)
+                {
+                    string trimmed = parts[j].Trim();
+                    if (trimmed.Length == 0)
+                        continue;
+
+                    if (trimmed.Contains("Latest", StringComparison.OrdinalIgnoreCase) ||
+                        trimmed.Contains("Leatest", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return "Latest";
+                    }
+
+                    if (seen.Add(trimmed))
+                        items.Add(trimmed);
+                }
+            }
+
+            if (items.Count == 0)
+                return null;
+
+            return items.Count == 1
+                ? items[0]
+                : $"{items[0]}-{items[^1]}";
+        }
+
+        private void UpdateLastUpdatedDisplay(ModCard_v? mod)
+        {
+            DateTime? updatedUtc = mod is null ? null : ResolveLastUpdatedUtc(mod);
+
+            if (updatedUtc is DateTime utc)
+            {
+                LastUpdatedText.Text = FormatLastUpdated(utc);
+                ToolTip.SetTip(LastUpdatedPanel, $"Last updated: {utc.ToLocalTime():dd.MM.yyyy HH:mm}");
+                LastUpdatedPanel.IsVisible = true;
+            }
+            else
+            {
+                LastUpdatedText.Text = string.Empty;
+                ToolTip.SetTip(LastUpdatedPanel, null);
+                LastUpdatedPanel.IsVisible = false;
+            }
+        }
+
+        private static DateTime? ResolveLastUpdatedUtc(ModCard_v mod)
+        {
+            DateTime? latestPublic = null;
+            DateTime? latestAny = null;
+
+            if (mod.Versions is { Length: > 0 } versions)
+            {
+                for (int i = 0; i < versions.Length; i++)
+                {
+                    ModVersionInfo? version = versions[i];
+                    if (version is null || !IsValidTimestamp(version.UpdatedAt))
+                        continue;
+
+                    DateTime utc = NormalizeUtc(version.UpdatedAt!.Value);
+                    if (latestAny is null || utc > latestAny.Value)
+                        latestAny = utc;
+
+                    if (version.Type != 2 && (latestPublic is null || utc > latestPublic.Value))
+                        latestPublic = utc;
+                }
+            }
+
+            if (latestPublic.HasValue)
+                return latestPublic;
+
+            if (latestAny.HasValue)
+                return latestAny;
+
+            return IsValidTimestamp(mod.CreatedAt)
+                ? NormalizeUtc(mod.CreatedAt!.Value)
+                : null;
+        }
+
+        private static bool IsValidTimestamp(DateTime? dt) =>
+            dt.HasValue && dt.Value.Year >= 2020;
+
+        private static DateTime NormalizeUtc(DateTime dt) =>
+            dt.Kind == DateTimeKind.Unspecified
+                ? DateTime.SpecifyKind(dt, DateTimeKind.Utc)
+                : dt.ToUniversalTime();
+
+        private static string FormatLastUpdated(DateTime utc)
+        {
+            TimeSpan span = DateTime.UtcNow - utc;
+            if (span < TimeSpan.Zero)
+                span = TimeSpan.Zero;
+
+            if (span.TotalSeconds < 60)
+                return "just now";
+            if (span.TotalMinutes < 60)
+            {
+                int mins = (int)span.TotalMinutes;
+                return mins == 1 ? "1 min ago" : $"{mins} mins ago";
+            }
+            if (span.TotalHours < 24)
+            {
+                int hours = (int)span.TotalHours;
+                return hours == 1 ? "1 hour ago" : $"{hours} hours ago";
+            }
+            if (span.TotalDays < 30)
+            {
+                int days = (int)span.TotalDays;
+                return days == 1 ? "1 day ago" : $"{days} days ago";
+            }
+            if (span.TotalDays < 365)
+            {
+                int months = Math.Max(1, (int)(span.TotalDays / 30));
+                return months == 1 ? "1 month ago" : $"{months} months ago";
+            }
+
+            int years = Math.Max(1, (int)(span.TotalDays / 365));
+            return years == 1 ? "1 year ago" : $"{years} years ago";
         }
 
         private void OnAuthorLinkPointerPressed(object? sender, PointerPressedEventArgs e)
